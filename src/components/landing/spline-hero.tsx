@@ -35,7 +35,9 @@ function StaticHero() {
       src="/hero-controller.webp"
       alt="A glowing game controller and keyboard inside a lime orbit ring"
       fill
-      priority
+      // LCP image: fetch it first (Next 16 deprecates `priority`; docs recommend this pair)
+      loading="eager"
+      fetchPriority="high"
       sizes="(max-width: 767px) 100vw, (max-width: 1279px) 50vw, 697px"
       className="object-cover"
     />

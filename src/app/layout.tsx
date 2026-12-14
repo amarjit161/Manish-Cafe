@@ -7,6 +7,8 @@ const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
+  // Portal-only font: don't preload it on every public page (it competes with the hero image).
+  preload: false,
 });
 
 // Redesign fonts, exposed as CSS variables and used via font-display / font-body /
@@ -18,6 +20,8 @@ const tiroDeva = Tiro_Devanagari_Hindi({
   variable: "--font-tiro-deva",
   subsets: ["devanagari"],
   weight: "400",
+  // Only a few Hindi accents use it; load on demand instead of preloading everywhere.
+  preload: false,
 });
 
 export const metadata: Metadata = {

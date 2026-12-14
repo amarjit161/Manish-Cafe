@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+import { introAllowed } from "@/components/gsap/intro";
 
 export function HeroIntro({
   children,
@@ -15,7 +16,8 @@ export function HeroIntro({
   const reducedMotion = usePrefersReducedMotion();
 
   useLayoutEffect(() => {
-    if (reducedMotion || !ref.current) return;
+    // Skip when hydration came late: the server-rendered text is already on screen.
+    if (reducedMotion || !ref.current || !introAllowed()) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(

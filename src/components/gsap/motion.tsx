@@ -7,6 +7,7 @@ import { useLayoutEffect, useRef } from "react";
 import { SplitText } from "gsap/SplitText";
 import { gsap } from "@/lib/gsap";
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion";
+import { introAllowed } from "@/components/gsap/intro";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(SplitText);
@@ -31,30 +32,22 @@ export function SplitHeading({
   useLayoutEffect(() => {
     const target = ref.current?.firstElementChild as HTMLElement | null;
     if (reducedMotion || !target) return;
-    let split: SplitText | null = null;
-    let tween: gsap.core.Tween | null = null;
-    let cancelled = false;
-    // Hide until fonts are ready so words are measured in the real font.
-    gsap.set(target, { autoAlpha: 0 });
-    document.fonts.ready.then(() => {
-      if (cancelled) return;
-      split = SplitText.create(target, { type: "words", mask: "words" });
-      gsap.set(target, { autoAlpha: 1 });
-      tween = gsap.from(split.words, {
+    if (immediate && !introAllowed()) return;
+    // Words-only split needs no font measurement, so it runs right away
+    // without hiding the heading first.
+    const split = SplitText.create(target, { type: "words", mask: "words" });
+    const tween = gsap.from(split.words, {
         yPercent: 110,
         duration: 0.9,
         ease: "power4.out",
         stagger: 0.07,
         delay: immediate ? 0.15 : 0,
         scrollTrigger: immediate ? undefined : { trigger: target, start: "top 90%", once: true },
-      });
     });
     return () => {
-      cancelled = true;
-      tween?.scrollTrigger?.kill();
-      tween?.kill();
-      split?.revert();
-      gsap.set(target, { clearProps: "visibility,opacity" });
+      tween.scrollTrigger?.kill();
+      tween.kill();
+      split.revert();
     };
   }, [reducedMotion, immediate]);
 
@@ -222,14 +215,23 @@ export function ParallaxCard({ children, className }: { children: React.ReactNod
     if (reducedMotion || !ref.current) return;
     const el = ref.current;
     const ctx = gsap.context(() => {
-      gsap.from(el, { autoAlpha: 0, scale: 0.94, y: 24, duration: 1.1, ease: "power3.out", delay: 0.25 });
+      if (introAllowed()) {
+        gsap.from(el, { opacity: 0, scale: 0.94, y: 24, duration: 1.1, ease: "power3.out", delay: 0.25 });
+      }
+    }, ref);
+    // Scroll-linked drift on tablets/desktops only; phones get a lighter page.
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 768px)", () => {
       gsap.to(el, {
         yPercent: -8,
         ease: "none",
         scrollTrigger: { trigger: el, start: "top top+=120", end: "bottom top", scrub: 0.6 },
       });
-    }, ref);
-    return () => ctx.revert();
+    });
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
   }, [reducedMotion]);
 
   return (
