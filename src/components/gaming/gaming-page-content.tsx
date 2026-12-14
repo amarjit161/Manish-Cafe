@@ -4,6 +4,7 @@ import { GamingBookingWidget } from "@/components/gaming-booking-widget";
 import { GamingFaq } from "@/components/gaming/gaming-faq";
 import { stationKind } from "@/components/gaming/booking-parts";
 import { HeroIntro } from "@/components/gsap/hero-intro";
+import { ParallaxCard, SplitHeading, StaggerIn } from "@/components/gsap/motion";
 import { SplineHero } from "@/components/landing/spline-hero";
 import { Container } from "@/components/ui/container";
 import { cx } from "@/components/ui/cx";
@@ -109,9 +110,11 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
             <SectionLabel index="01" tone="cyan">
               Gaming floor
             </SectionLabel>
-            <DisplayHeading as="h1" className="text-[52px] leading-[0.95] md:text-[88px] tracking-[-0.05em]">
-              <span className="block">Gaming</span> <span className="block text-lime">House</span>
-            </DisplayHeading>
+            <SplitHeading immediate>
+              <DisplayHeading as="h1" className="text-[52px] leading-[0.95] md:text-[88px] tracking-[-0.05em]">
+                <span className="block">Gaming</span> <span className="block text-lime">House</span>
+              </DisplayHeading>
+            </SplitHeading>
             <p className="max-w-[490px] text-base md:text-lg text-fg-2">
               High-end gaming PCs and PS5 consoles. Pick your station, pick your slot, and walk straight in.
             </p>
@@ -132,7 +135,7 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
                 computed. TODO: connect backend (per-station availability). */}
           </HeroIntro>
 
-          <div className="relative aspect-[350/224] overflow-hidden rounded-card border border-line bg-panel lg:aspect-auto lg:h-[460px]">
+          <ParallaxCard className="relative aspect-[350/224] overflow-hidden rounded-card border border-line bg-panel lg:aspect-auto lg:h-[460px]">
             <SplineHero />
             <span className="pointer-events-none absolute left-3.5 top-3.5 flex items-center gap-2 rounded-full border border-line-strong bg-ink/70 px-3 py-1.5 font-mono text-xs uppercase text-lime backdrop-blur">
               <span className="size-2 rounded-full bg-lime ring-2 ring-lime/30" aria-hidden />
@@ -141,7 +144,7 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
             <span className="pointer-events-none absolute bottom-3.5 left-3.5 flex items-center gap-2 rounded-full border border-line-strong bg-ink/70 px-3 py-1.5 font-mono text-xs text-fg backdrop-blur">
               <RotateCw aria-hidden className="size-3.5" /> Drag to look around
             </span>
-          </div>
+          </ParallaxCard>
         </Container>
       </section>
 
@@ -149,9 +152,11 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
       <section id="book" className="scroll-mt-28 pt-12 md:pt-[70px]">
         <Container>
           <SectionLabel tone="cyan">Gaming / Reservations</SectionLabel>
-          <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
-            Pick your rig. Lock it in.
-          </DisplayHeading>
+          <SplitHeading>
+            <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
+              Pick your rig. Lock it in.
+            </DisplayHeading>
+          </SplitHeading>
           {stations.length === 0 ? (
             <p className="rounded-card border border-line bg-panel p-6 text-fg-2">
               No gaming stations are set up yet. Please check back soon.
@@ -169,15 +174,17 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
             <SectionLabel index="02" tone="cyan">
               Rates
             </SectionLabel>
-            <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
-              Simple pricing.
-            </DisplayHeading>
-            <div className={cx("grid gap-3", SHOW_PROMO_RATES ? "md:grid-cols-3" : "md:grid-cols-[minmax(0,408px)]")}>
+            <SplitHeading>
+              <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
+                Simple pricing.
+              </DisplayHeading>
+            </SplitHeading>
+            <StaggerIn className={cx("grid gap-3", SHOW_PROMO_RATES ? "md:grid-cols-3" : "md:grid-cols-[minmax(0,408px)]")}>
               <RateCard title="Hourly" tag="Standard" value={rateLabel} note="Pay for the time you book." highlight />
               {SHOW_PROMO_RATES
                 ? PROMO_RATES.map((r) => <RateCard key={r.title} title={r.title} value={r.value} note={r.note} />)
                 : null}
-            </div>
+            </StaggerIn>
           </Container>
         </section>
       ) : null}
@@ -188,10 +195,12 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
           <SectionLabel index="03" tone="cyan">
             The setup
           </SectionLabel>
-          <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
-            What&rsquo;s inside.
-          </DisplayHeading>
-          <div className="grid gap-3 lg:grid-cols-2">
+          <SplitHeading>
+            <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
+              What&rsquo;s inside.
+            </DisplayHeading>
+          </SplitHeading>
+          <StaggerIn className="grid gap-3 lg:grid-cols-2" stagger={0.12}>
             <div className="relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-card border border-line-strong p-4 lg:min-h-[352px] md:p-5">
               <Image
                 src="/gaming-stations.webp"
@@ -214,7 +223,7 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
               </div>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <StaggerIn className="grid gap-3 sm:grid-cols-2" stagger={0.1}>
               {consoleCount ? (
                 <SetupTile
                   icon={Gamepad2}
@@ -227,8 +236,8 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
               {/* Design copy. TODO: owner to confirm. */}
               <SetupTile icon={Wifi} title="Fast internet" text="Low-ping wired connection" />
               <SetupTile icon={Armchair} title="AC & comfy seats" text="Air-conditioned gaming floor" />
-            </div>
-          </div>
+            </StaggerIn>
+          </StaggerIn>
         </Container>
       </section>
 
@@ -238,7 +247,7 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
           <SectionLabel index="04" tone="cyan">
             Floor rules
           </SectionLabel>
-          <ol className="mt-4 grid rounded-card border border-line bg-panel px-4 md:grid-cols-4 md:gap-6 md:px-7 md:py-5">
+          <StaggerIn as="ol" stagger={0.08} className="mt-4 grid rounded-card border border-line bg-panel px-4 md:grid-cols-4 md:gap-6 md:px-7 md:py-5">
             {FLOOR_RULES.map((rule, i) => (
               <li
                 key={rule}
@@ -248,7 +257,7 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
                 <span className="font-bold text-fg md:text-[17px]">{rule}</span>
               </li>
             ))}
-          </ol>
+          </StaggerIn>
         </Container>
       </section>
 
@@ -259,7 +268,9 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
             <SectionLabel index="05" tone="cyan">
               Quick answers
             </SectionLabel>
-            <DisplayHeading className="mt-3 text-[34px] leading-[1.05] md:text-[52px]">Gaming FAQ.</DisplayHeading>
+            <SplitHeading>
+              <DisplayHeading className="mt-3 text-[34px] leading-[1.05] md:text-[52px]">Gaming FAQ.</DisplayHeading>
+            </SplitHeading>
             <p className="mt-3 text-fg-2">Good to know before you book.</p>
           </div>
           <GamingFaq />

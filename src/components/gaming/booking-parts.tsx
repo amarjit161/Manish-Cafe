@@ -3,6 +3,7 @@
 // which keeps all booking logic (handlers, fetch, payload, pricing).
 import { ArrowRight, ArrowUpRight, Check, Gamepad2, Monitor, Wallet } from "lucide-react";
 import { cx } from "@/components/ui/cx";
+import { AnimatedNumber, SwapText } from "@/components/gsap/motion";
 
 export type StationView = {
   id: string;
@@ -183,35 +184,6 @@ export function DateChip({
   );
 }
 
-export function DurationSegment({
-  options,
-  value,
-  onChange,
-}: {
-  options: number[];
-  value: number;
-  onChange: (d: number) => void;
-}) {
-  return (
-    <div role="group" aria-label="Duration" className="flex gap-1 rounded-xl border border-line bg-ink p-1">
-      {options.map((d) => (
-        <button
-          key={d}
-          type="button"
-          onClick={() => onChange(d)}
-          aria-pressed={value === d}
-          className={cx(
-            "h-11 flex-1 rounded-lg font-mono text-xs transition-colors",
-            value === d ? "bg-lime text-ink" : "bg-panel-2 text-fg hover:bg-line",
-          )}
-        >
-          {d}h
-        </button>
-      ))}
-    </div>
-  );
-}
-
 export function TimeSlot({
   label,
   disabledReason,
@@ -274,17 +246,19 @@ export function SlotSummary({
   return (
     <div>
       <p className="font-mono text-xs uppercase tracking-[0.04em] text-lime">Your slot</p>
-      <p className="mt-2 font-display text-[34px] font-bold leading-tight tracking-[-0.04em] text-fg">{station.name}</p>
-      <p className="mt-2 font-mono text-xs text-fg-2" suppressHydrationWarning>
-        {whenLine}
-      </p>
+      <SwapText
+        as="p"
+        value={station.name}
+        className="mt-2 font-display text-[34px] font-bold leading-tight tracking-[-0.04em] text-fg"
+      />
+      <SwapText as="p" value={whenLine} className="mt-2 font-mono text-xs text-fg-2" />
       <hr className="my-4 border-line" />
       <p className="font-mono text-xs text-fg-2">
-        ₹{rate} × {hoursLabel(durationHours)} = ₹{total}
+        ₹{rate} × {hoursLabel(durationHours)} = <AnimatedNumber value={total} prefix="₹" />
       </p>
       <div className="mt-4 flex items-baseline justify-between">
         <span className="font-mono text-xs uppercase text-fg-2">Total</span>
-        <span className="font-mono text-[30px] leading-none text-lime">₹{total}</span>
+        <AnimatedNumber value={total} prefix="₹" className="font-mono text-[30px] leading-none text-lime" />
       </div>
       <p className="mt-4 flex items-center gap-2 text-sm text-fg-2">
         <Wallet aria-hidden className="size-4" />

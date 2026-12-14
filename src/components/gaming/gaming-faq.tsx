@@ -1,5 +1,6 @@
 import { Minus, Plus } from "lucide-react";
 import { PHONE_DISPLAY } from "@/config/contact";
+import { StaggerIn } from "@/components/gsap/motion";
 
 // Questions and the first answer come from the design spec.
 // TODO: owner to confirm the cancel and own-controller answers (written for
@@ -30,7 +31,7 @@ const FAQS = [
  */
 export function GamingFaq() {
   return (
-    <div className="space-y-2">
+    <StaggerIn className="space-y-2" stagger={0.08}>
       {FAQS.map((faq, index) => (
         <details
           key={faq.q}
@@ -51,6 +52,6 @@ export function GamingFaq() {
           <div className="px-4 pb-4 text-fg-2 md:px-5 md:pb-5">{faq.a}</div>
         </details>
       ))}
-    </div>
+    </StaggerIn>
   );
 }

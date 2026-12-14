@@ -6,7 +6,6 @@ import {
   BOOKING_INPUT_CLASSES,
   ConfirmButton,
   DateChip,
-  DurationSegment,
   FieldCaption,
   SlotSummary,
   StationLegend,
@@ -18,6 +17,8 @@ import {
   isProStation,
 } from "@/components/gaming/booking-parts";
 import { cx } from "@/components/ui/cx";
+import { DurationSegment } from "@/components/gaming/booking-motion";
+import { Pop, StaggerIn } from "@/components/gsap/motion";
 import { ArrowUpRight } from "lucide-react";
 
 type Station = {
@@ -193,17 +194,18 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
           <div className="space-y-4">
             <StepHeading index="01">Choose a station</StepHeading>
             <StationLegend />
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:gap-3">
+            <StaggerIn className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:gap-3" stagger={0.05}>
               {stations.map((station) => (
-                <StationTile
-                  key={station.id}
-                  station={station}
-                  selected={selectedStationId === station.id}
-                  pro={isProStation(station, stations)}
-                  onSelect={() => setSelectedStationId(station.id)}
-                />
+                <Pop key={station.id} active={selectedStationId === station.id} className="flex">
+                  <StationTile
+                    station={station}
+                    selected={selectedStationId === station.id}
+                    pro={isProStation(station, stations)}
+                    onSelect={() => setSelectedStationId(station.id)}
+                  />
+                </Pop>
               ))}
-            </div>
+            </StaggerIn>
           </div>
 
           {/* 02 Date & time */}
@@ -214,7 +216,9 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
               <FieldCaption>Date</FieldCaption>
               <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
                 {dateOptions.map((iso, i) => (
-                  <DateChip key={iso} label={dateChipLabel(iso, i)} selected={date === iso} onSelect={() => setDate(iso)} />
+                  <Pop key={iso} active={date === iso} className="flex shrink-0">
+                    <DateChip label={dateChipLabel(iso, i)} selected={date === iso} onSelect={() => setDate(iso)} />
+                  </Pop>
                 ))}
                 <label
                   className={cx(
@@ -244,17 +248,18 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
               {loadingSlots ? (
                 <p className="text-sm text-muted">Checking availability…</p>
               ) : (
-                <div className="grid grid-cols-3 gap-2">
+                <StaggerIn className="grid grid-cols-3 gap-2" stagger={0.025} y={10} duration={0.4}>
                   {hours.map((h) => (
-                    <TimeSlot
-                      key={h}
-                      label={formatHour(h)}
-                      disabledReason={slotDisabledReason(h)}
-                      selected={startHour === h}
-                      onSelect={() => setStartHour(h)}
-                    />
+                    <Pop key={h} active={startHour === h} className="flex [&>button]:flex-1">
+                      <TimeSlot
+                        label={formatHour(h)}
+                        disabledReason={slotDisabledReason(h)}
+                        selected={startHour === h}
+                        onSelect={() => setStartHour(h)}
+                      />
+                    </Pop>
                   ))}
-                </div>
+                </StaggerIn>
               )}
               <p className="mt-3 text-[15px] text-fg-2">Times are local to the café (IST).</p>
             </div>
