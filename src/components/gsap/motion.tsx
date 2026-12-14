@@ -216,7 +216,9 @@ export function ParallaxCard({ children, className }: { children: React.ReactNod
     const el = ref.current;
     const ctx = gsap.context(() => {
       if (introAllowed()) {
-        gsap.from(el, { opacity: 0, scale: 0.94, y: 24, duration: 1.1, ease: "power3.out", delay: 0.25 });
+        // Transform only, never opacity: this card holds the LCP image, and
+        // fading it would delay the moment the browser counts it as painted.
+        gsap.from(el, { scale: 0.95, y: 20, duration: 1.1, ease: "power3.out" });
       }
     }, ref);
     // Scroll-linked drift on tablets/desktops only; phones get a lighter page.
