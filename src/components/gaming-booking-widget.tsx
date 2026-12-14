@@ -15,6 +15,7 @@ import {
   StepIndicator,
   TimeSlot,
   hoursLabel,
+  isProStation,
 } from "@/components/gaming/booking-parts";
 import { cx } from "@/components/ui/cx";
 import { ArrowUpRight } from "lucide-react";
@@ -198,6 +199,7 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
                   key={station.id}
                   station={station}
                   selected={selectedStationId === station.id}
+                  pro={isProStation(station, stations)}
                   onSelect={() => setSelectedStationId(station.id)}
                 />
               ))}

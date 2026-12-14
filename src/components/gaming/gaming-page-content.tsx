@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Armchair, Gamepad2, Monitor, RotateCw, Wifi, type LucideIcon } from "lucide-react";
 import { GamingBookingWidget } from "@/components/gaming-booking-widget";
 import { GamingFaq } from "@/components/gaming/gaming-faq";
+import { stationKind } from "@/components/gaming/booking-parts";
 import { HeroIntro } from "@/components/gsap/hero-intro";
 import { SplineHero } from "@/components/landing/spline-hero";
 import { Container } from "@/components/ui/container";
@@ -37,10 +38,47 @@ type Station = {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+/** "Xbox Series X + 2 Controllers" -> "Xbox Series X". */
+const modelName = (specs: string) => specs.split(/\s*[+,]\s*/)[0].trim();
+
+/** Unique GPU names in the PC specs, lowest first: ["RTX 3060", "RTX 4070"]. */
+function gpuNames(stations: Station[]) {
+  const found = new Set<string>();
+  for (const s of stations) {
+    if (s.type !== "PC") continue;
+    for (const m of s.specs.matchAll(/\b(RTX|GTX|RX)\s*(\d{3,4})(\s*Ti)?\b/gi)) {
+      found.add(`${m[1].toUpperCase()} ${m[2]}${m[3] ? " Ti" : ""}`);
+    }
+  }
+  return [...found].sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")));
+}
+
 export function GamingPageContent({ stations }: { stations: Station[] }) {
   // Everything shown about the floor is derived from the real station list.
   const pcCount = stations.filter((s) => s.type === "PC").length;
-  const consoleCount = stations.filter((s) => s.type === "CONSOLE").length;
+  const consoles = stations.filter((s) => s.type === "CONSOLE");
+  const consoleCount = consoles.length;
+  const ps5s = consoles.filter((s) => stationKind(s) === "PS5");
+  const xboxes = consoles.filter((s) => stationKind(s) === "XBOX");
+  const otherConsoles = consoleCount - ps5s.length - xboxes.length;
+  // Hero chip, e.g. "2 PS5 + 1 Xbox"
+  const consoleChip = [
+    ps5s.length ? `${ps5s.length} PS5` : null,
+    xboxes.length ? `${xboxes.length} Xbox` : null,
+    otherConsoles ? plural(otherConsoles, "console", "consoles") : null,
+  ]
+    .filter(Boolean)
+    .join(" + ");
+  // Lounge line, e.g. "2 PS5s + Xbox Series X, big screens"
+  const loungeText = [
+    ps5s.length ? plural(ps5s.length, "PS5", "PS5s") : null,
+    xboxes.length === 1 ? modelName(xboxes[0].specs) : xboxes.length ? `${xboxes.length} Xboxes` : null,
+    otherConsoles ? plural(otherConsoles, "console", "consoles") : null,
+  ]
+    .filter(Boolean)
+    .join(" + ");
+  const gpus = gpuNames(stations);
+  const proGearText = `${gpus.length ? `${gpus.join(" & ")} PCs` : "Gaming PCs"}, mechanical keyboards`;
   const rates = stations.map((s) => s.hourlyRate);
   const minRate = rates.length ? Math.min(...rates) : null;
   const ratesVary = rates.length > 0 && Math.max(...rates) !== minRate;
@@ -48,7 +86,7 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
 
   const heroChips = [
     pcCount ? plural(pcCount, "gaming PC", "gaming PCs") : null,
-    consoleCount ? plural(consoleCount, "PS5", "PS5s") : null,
+    consoleChip || null,
     rateLabel,
   ].filter(Boolean) as string[];
 
@@ -171,8 +209,8 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
                 <h3 className="mt-2 font-display text-[26px] font-bold tracking-[-0.04em] text-fg md:text-[30px]">
                   Pro gear
                 </h3>
-                {/* Design copy. TODO: owner to confirm the hardware line. */}
-                <p className="mt-1 text-fg-2">RTX 3060 PCs, mechanical keyboards</p>
+                {/* GPUs come from station specs; "mechanical keyboards" is design copy. */}
+                <p className="mt-1 text-fg-2">{proGearText}</p>
               </div>
             </div>
 
@@ -180,8 +218,8 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
               {consoleCount ? (
                 <SetupTile
                   icon={Gamepad2}
-                  title="PS5 lounge"
-                  text={`${plural(consoleCount, "console", "consoles")}, big screens`}
+                  title="Console lounge"
+                  text={`${loungeText}, big screens`}
                   teal
                   className="sm:col-span-2"
                 />

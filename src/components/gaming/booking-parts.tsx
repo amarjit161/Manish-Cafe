@@ -12,6 +12,35 @@ export type StationView = {
   hourlyRate: number;
 };
 
+export type StationKind = "PC" | "PS5" | "XBOX" | "CONSOLE";
+
+/**
+ * The DB only stores PC or CONSOLE, so the console platform is read from the
+ * station's name and specs (e.g. "PS5-01", "Xbox Series X + 2 Controllers").
+ */
+export function stationKind(station: Pick<StationView, "type" | "name" | "specs">): StationKind {
+  if (station.type === "PC") return "PC";
+  const text = `${station.name} ${station.specs}`;
+  if (/xbox/i.test(text)) return "XBOX";
+  if (/ps5|playstation/i.test(text)) return "PS5";
+  return "CONSOLE";
+}
+
+/**
+ * PRO = a PC priced above the cheapest PC (today PC-07/PC-08, i7 · RTX 4070,
+ * ₹90/hr vs ₹60/hr). Derived from the data so it follows any price change.
+ */
+export function isProStation(station: StationView, stations: StationView[]): boolean {
+  if (station.type !== "PC") return false;
+  const pcRates = stations.filter((s) => s.type === "PC").map((s) => s.hourlyRate);
+  return station.hourlyRate > Math.min(...pcRates);
+}
+
+const KIND_TAGS: Partial<Record<StationKind, { label: string; className: string }>> = {
+  PS5: { label: "PS5", className: "bg-cyan/15 text-cyan" },
+  XBOX: { label: "XBOX", className: "border border-[#3DDC84] text-[#3DDC84]" },
+};
+
 /** Mono sub-heading inside the panel: "01  CHOOSE A STATION". */
 export function StepHeading({ index, children }: { index: string; children: React.ReactNode }) {
   return (
@@ -80,14 +109,20 @@ export function StationLegend() {
 export function StationTile({
   station,
   selected,
+  pro,
   onSelect,
 }: {
   station: StationView;
   selected: boolean;
+  /** Higher-tier PC: shows a small lime "PRO" tag. */
+  pro?: boolean;
   onSelect: () => void;
 }) {
-  const isConsole = station.type === "CONSOLE";
+  const kind = stationKind(station);
+  const isConsole = kind !== "PC";
   const Icon = isConsole ? Gamepad2 : Monitor;
+  const tag = pro ? { label: "PRO", className: "border border-lime-edge bg-lime-chip text-lime" } : KIND_TAGS[kind];
+  const iconTone = kind === "XBOX" ? "text-[#3DDC84]" : isConsole ? "text-cyan" : "text-lime";
   // TODO: connect backend. The widget only fetches bookings for the selected
   // station, so it can't tell whether other stations are booked. Once it can,
   // render the grey "BOOKED" state here (bg-panel-2, muted text, BOOKED tag).
@@ -104,11 +139,13 @@ export function StationTile({
       )}
     >
       <span className="flex w-full items-center justify-between gap-2">
-        <Icon aria-hidden className={cx("size-[18px]", selected ? "text-ink" : isConsole ? "text-cyan" : "text-lime")} />
+        <Icon aria-hidden className={cx("size-[18px]", selected ? "text-ink" : iconTone)} />
         {selected ? (
           <Check aria-hidden className="size-4" />
-        ) : isConsole ? (
-          <span className="rounded-md bg-cyan/15 px-1.5 py-0.5 font-mono text-[11px] text-cyan">PS5</span>
+        ) : tag ? (
+          <span className={cx("rounded-md px-1.5 py-0.5 font-mono text-[11px] leading-none", tag.className)}>
+            {tag.label}
+          </span>
         ) : null}
       </span>
       <span className="mt-2 font-mono text-[15px] font-medium">{station.name}</span>

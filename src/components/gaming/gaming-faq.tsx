@@ -1,8 +1,4 @@
-"use client";
-
-import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
-import { cx } from "@/components/ui/cx";
 import { PHONE_DISPLAY } from "@/config/contact";
 
 // Questions and the first answer come from the design spec.
@@ -27,41 +23,34 @@ const FAQS = [
   },
 ];
 
+/**
+ * Native <details>/<summary>: every answer is in the server-rendered HTML
+ * (readable by search engines) even while collapsed, and it works without JS.
+ * The shared name makes it an exclusive accordion in supporting browsers.
+ */
 export function GamingFaq() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
-    <ul className="space-y-2">
-      {FAQS.map((faq, index) => {
-        const open = openIndex === index;
-        const panelId = `gaming-faq-${index}`;
-        return (
-          <li key={faq.q} className={cx("rounded-[14px] border bg-panel", open ? "border-line-strong" : "border-line")}>
-            <h3>
-              <button
-                type="button"
-                onClick={() => setOpenIndex(open ? null : index)}
-                aria-expanded={open}
-                aria-controls={panelId}
-                className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left text-base font-bold text-fg md:px-5 md:py-3.5 md:text-[17px]"
-              >
-                {faq.q}
-                <span
-                  aria-hidden
-                  className={cx(
-                    "flex size-11 shrink-0 items-center justify-center rounded-lg border md:size-[44px]",
-                    open ? "border-lime-edge bg-lime-tint text-lime" : "border-line-strong bg-panel-2 text-fg-2",
-                  )}
-                >
-                  {open ? <Minus className="size-4" /> : <Plus className="size-4" />}
-                </span>
-              </button>
-            </h3>
-            <div id={panelId} hidden={!open} className="px-4 pb-4 text-fg-2 md:px-5 md:pb-5">
-              {faq.a}
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+    <div className="space-y-2">
+      {FAQS.map((faq, index) => (
+        <details
+          key={faq.q}
+          name="gaming-faq"
+          open={index === 0}
+          className="group rounded-[14px] border border-line bg-panel open:border-line-strong"
+        >
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left text-base font-bold text-fg md:px-5 md:py-3.5 md:text-[17px] [&::-webkit-details-marker]:hidden">
+            <h3>{faq.q}</h3>
+            <span
+              aria-hidden
+              className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-line-strong bg-panel-2 text-fg-2 group-open:border-lime-edge group-open:bg-lime-tint group-open:text-lime"
+            >
+              <Plus className="size-4 group-open:hidden" />
+              <Minus className="hidden size-4 group-open:block" />
+            </span>
+          </summary>
+          <div className="px-4 pb-4 text-fg-2 md:px-5 md:pb-5">{faq.a}</div>
+        </details>
+      ))}
+    </div>
   );
 }
