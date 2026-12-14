@@ -62,10 +62,10 @@ export function SiteFooter() {
           </p>
         </div>
 
-        <div className="mt-6 border-t border-line pt-6">
+        <div className="@container mt-6 border-t border-line pt-6">
           <p
             aria-hidden
-            className="select-none whitespace-nowrap font-display font-bold leading-[0.85] tracking-[-0.02em] text-panel-2 text-[clamp(2.6rem,10.6vw,9.6rem)]"
+            className="select-none whitespace-nowrap font-display font-bold leading-[0.85] tracking-[-0.02em] text-panel-2 text-[11.1cqw]"
           >
             MANISH CAFE
           </p>

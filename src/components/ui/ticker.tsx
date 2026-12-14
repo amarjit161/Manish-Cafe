@@ -17,9 +17,9 @@ export function Ticker({ items, className }: { items: readonly string[]; classNa
   );
 
   return (
-    <div className={cx("relative z-10 overflow-x-clip py-6", className)}>
+    <div className={cx("relative z-10 overflow-x-clip py-4 md:py-6", className)}>
       <div className="-mx-[5%] rotate-2 bg-lime text-ink">
-        <div className="flex h-12 md:h-[66px] w-max animate-ticker items-center font-display text-lg md:text-[23px] font-bold uppercase tracking-[-0.03em]">
+        <div className="flex h-10 md:h-[66px] w-max animate-ticker items-center font-display text-base md:text-[23px] font-bold uppercase tracking-[-0.03em]">
           {run(false)}
           {run(true)}
         </div>
