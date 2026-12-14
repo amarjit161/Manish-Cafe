@@ -20,7 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { COURSES, SEVA_SERVICES } from "@/lib/site-data";
-import { ADDRESS, HOURS_RANGE, MAPS_URL, PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/config/contact";
+import { ADDRESS, HOURS_RANGE, JUSTDIAL_URL, MAPS_URL, PHONE_DISPLAY, PHONE_TEL, whatsappLink } from "@/config/contact";
 import { ArrowCircle, LinkButton } from "@/components/ui/button";
 import { cardClasses } from "@/components/ui/card";
 import { Container } from "@/components/ui/container";
@@ -503,6 +503,17 @@ export default function HomePage() {
             WhatsApp us
             <span aria-hidden className="ml-3">↗</span>
           </LinkButton>
+          <p className="mt-4">
+            <a
+              href={JUSTDIAL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-1.5 text-[15px] text-fg-2 underline-offset-4 hover:text-lime hover:underline"
+            >
+              Find us on Justdial <span aria-hidden>↗</span>
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          </p>
         </div>
 
         {(() => {

@@ -13,6 +13,10 @@ export const ADDRESS = "A-10, Street No. 5, near Baba Balak Nath Mandir, Chander
 /** Google Maps link for the address. Empty = map card is not clickable. */
 export const MAPS_URL = "https://share.google/9eLhiHDEzrXwQaUHD";
 
+/** Justdial listing, linked from the Visit section. */
+export const JUSTDIAL_URL =
+  "https://www.justdial.com/Delhi/Manish-Cyber-Cafe-Near-Baba-Balak-Nath-Mandir-Chander-Vihar-Indraprastha-Extension/011PXX11-XX11-150414185116-M2V4_BZDET";
+
 /** Social profiles. An empty string hides that icon (no dead links). */
 export const SOCIAL_LINKS = {
   instagram: "", // none yet; add a URL to show the icon
