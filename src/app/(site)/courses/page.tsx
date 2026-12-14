@@ -1,32 +1,32 @@
 import { CoursesPageContent } from "@/components/courses-page-content";
-import { HeroCanvas } from "@/components/three/hero-canvas";
 import { HeroIntro } from "@/components/gsap/hero-intro";
+import { Container } from "@/components/ui/container";
+import { DisplayHeading, SectionLabel } from "@/components/ui/section-label";
 
 export default function CoursesPage() {
   return (
-    <div>
-      <section className="relative bg-primary text-white overflow-hidden">
-        <div className="pointer-events-none absolute -top-20 right-10 w-80 h-80 rounded-full bg-tertiary-container/20 blur-3xl" />
-        <div className="relative max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 items-center">
-          <HeroIntro className="flex flex-col items-center lg:items-start text-center lg:text-left gap-3">
-            <span className="uppercase tracking-widest text-white/60 text-xs font-bold">
-              Learn Job-Ready Skills
-            </span>
-            <h1 className="text-headline-lg font-extrabold">Skill Courses</h1>
-            <p className="text-white/80 max-w-2xl">
-              Practical, job-ready computer courses taught in small batches — pick a
-              course and send us an enquiry.
+    <div className="theme-dark overflow-x-clip pb-16 md:pb-24">
+      <section className="relative overflow-hidden">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-24 right-0 size-[420px] rounded-full bg-lime/10 blur-3xl"
+        />
+        <Container className="relative pt-10 md:pt-16 pb-10 md:pb-12">
+          <HeroIntro className="flex flex-col gap-4">
+            <SectionLabel index="04">Learn job-ready skills</SectionLabel>
+            <DisplayHeading as="h1" className="text-[44px] leading-[1] md:text-[72px] tracking-[-0.05em]">
+              Skill <span className="text-lime">Courses</span>
+            </DisplayHeading>
+            <p className="max-w-2xl text-base md:text-lg text-fg-2">
+              Practical, job-ready computer courses taught in small batches — pick a course and send us an enquiry.
             </p>
           </HeroIntro>
-          <div className="relative hidden lg:block w-48 h-48">
-            <HeroCanvas variant="brand" />
-          </div>
-        </div>
+        </Container>
       </section>
 
-      <section className="max-w-6xl mx-auto px-6 py-12">
+      <Container>
         <CoursesPageContent />
-      </section>
+      </Container>
     </div>
   );
 }

@@ -1,34 +1,42 @@
 "use client";
 
 import { useActionState } from "react";
-import { AuthCard, AuthFieldError, AuthFieldSuccess, AUTH_INPUT_CLASSNAME } from "@/components/auth/auth-card";
+import { KeyRound } from "lucide-react";
+import {
+  ArrowLabel,
+  AuthCard,
+  AuthFieldError,
+  AuthFieldSuccess,
+  AUTH_SUBMIT_CLASSNAME,
+} from "@/components/auth/auth-card";
 import { SubmitButton } from "@/components/auth/submit-button";
+import { PasswordInput } from "@/components/ui/password-input";
 import { updatePassword } from "@/lib/auth/actions";
 
 export default function CustomerResetPasswordPage() {
   const [state, formAction] = useActionState(updatePassword, undefined);
 
   return (
-    <AuthCard title="Set a new password" subtitle="Manish Cafe & Cyber Zone" accentClassName="bg-primary">
-      <form action={formAction} className="space-y-4" noValidate>
+    <AuthCard
+      icon={<KeyRound aria-hidden className="size-5" strokeWidth={1.75} />}
+      eyebrow="04 / Account recovery"
+      title="Set a new password"
+      subtitle="Choose a new password for your account."
+    >
+      <form action={formAction} className="space-y-5" noValidate>
         <AuthFieldError message={state?.error} />
         <AuthFieldSuccess message={state?.success} />
-        <div className="space-y-1">
-          <label htmlFor="password" className="text-label-sm text-on-surface-variant">
-            New password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            className={AUTH_INPUT_CLASSNAME}
-          />
-        </div>
-        <SubmitButton className="w-full rounded-lg bg-primary text-on-primary py-2 font-semibold disabled:opacity-60">
-          Update password
+        <PasswordInput
+          id="password"
+          name="password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+          label="New password"
+          helper="At least 8 characters."
+        />
+        <SubmitButton className={AUTH_SUBMIT_CLASSNAME}>
+          <ArrowLabel>Update password</ArrowLabel>
         </SubmitButton>
       </form>
     </AuthCard>

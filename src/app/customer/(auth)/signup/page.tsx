@@ -2,8 +2,17 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { AuthCard, AuthFieldError, AuthFieldSuccess, AUTH_INPUT_CLASSNAME } from "@/components/auth/auth-card";
+import {
+  ArrowLabel,
+  AuthCard,
+  AuthFieldError,
+  AuthFieldSuccess,
+  AUTH_LINK_CLASSNAME,
+  AUTH_SUBMIT_CLASSNAME,
+} from "@/components/auth/auth-card";
 import { SubmitButton } from "@/components/auth/submit-button";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { signUpCustomer } from "@/lib/auth/actions";
 
 export default function CustomerSignupPage() {
@@ -11,14 +20,24 @@ export default function CustomerSignupPage() {
 
   return (
     <AuthCard
-      title="Create your account"
-      subtitle="Manish Cafe & Cyber Zone"
-      accentClassName="bg-primary"
+      layout="split"
+      panel={{
+        headline: (
+          <>
+            Make it your
+            <br /> zone.
+          </>
+        ),
+        sub: "One account for Gaming, Seva and Courses.",
+      }}
+      eyebrow="02 / New account"
+      title="Sign up"
+      subtitle="Create one account for all your visits."
       footer={
         <>
-          Already have an account?{" "}
-          <Link href="/customer/login" className="text-primary underline">
-            Log in
+          Already registered?{" "}
+          <Link href="/login" className={AUTH_LINK_CLASSNAME}>
+            Login
           </Link>
         </>
       }
@@ -26,41 +45,48 @@ export default function CustomerSignupPage() {
       <form action={formAction} className="space-y-4" noValidate>
         <AuthFieldError message={state?.error} />
         <AuthFieldSuccess message={state?.success} />
-        <div className="space-y-1">
-          <label htmlFor="fullName" className="text-label-sm text-on-surface-variant">
-            Full name
-          </label>
-          <input id="fullName" name="fullName" type="text" autoComplete="name" required className={AUTH_INPUT_CLASSNAME} />
+        <Input
+          id="fullName"
+          name="fullName"
+          type="text"
+          autoComplete="name"
+          required
+          label="Full Name"
+          placeholder="Enter your full name"
+        />
+        <Input
+          id="phone"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          label="Mobile Number"
+          placeholder="XXXXX XXXXX"
+          prefix="+91"
+        />
+        {/* The design marks email "(optional)", but the backend requires it. */}
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          label="Email"
+          placeholder="you@example.com"
+        />
+        <PasswordInput
+          id="password"
+          name="password"
+          autoComplete="new-password"
+          minLength={8}
+          required
+          label="Password"
+          placeholder="Create a password"
+          helper="At least 8 characters."
+        />
+        {/* TODO: connect backend: the design's "I'm here for: Gaming / Seva / Courses" chips are left out because signup doesn't save them. */}
+        <div className="pt-1">
+          <SubmitButton className={AUTH_SUBMIT_CLASSNAME}><ArrowLabel>Create Account</ArrowLabel></SubmitButton>
         </div>
-        <div className="space-y-1">
-          <label htmlFor="phone" className="text-label-sm text-on-surface-variant">
-            Mobile number
-          </label>
-          <input id="phone" name="phone" type="tel" autoComplete="tel" className={AUTH_INPUT_CLASSNAME} />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor="email" className="text-label-sm text-on-surface-variant">
-            Email
-          </label>
-          <input id="email" name="email" type="email" autoComplete="email" required className={AUTH_INPUT_CLASSNAME} />
-        </div>
-        <div className="space-y-1">
-          <label htmlFor="password" className="text-label-sm text-on-surface-variant">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            required
-            className={AUTH_INPUT_CLASSNAME}
-          />
-        </div>
-        <SubmitButton className="w-full rounded-lg bg-primary text-on-primary py-2 font-semibold disabled:opacity-60">
-          Create account
-        </SubmitButton>
       </form>
     </AuthCard>
   );

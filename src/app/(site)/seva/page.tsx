@@ -1,58 +1,57 @@
+import { BadgeCheck, Lock, Zap } from "lucide-react";
 import { SevaPageContent } from "@/components/seva-page-content";
-import { HeroCanvas } from "@/components/three/hero-canvas";
 import { HeroIntro } from "@/components/gsap/hero-intro";
+import { Container } from "@/components/ui/container";
+import { DisplayHeading, SectionLabel } from "@/components/ui/section-label";
 
 const TRUST_POINTS = [
-  { icon: "verified_user", label: "Govt-format documentation" },
-  { icon: "lock", label: "Your details kept confidential" },
-  { icon: "bolt", label: "Fast, in-person turnaround" },
+  { icon: BadgeCheck, label: "Govt-format documentation" },
+  { icon: Lock, label: "Your details kept confidential" },
+  { icon: Zap, label: "Fast, in-person turnaround" },
 ];
 
 export default function SevaPage() {
   return (
-    <div>
-      {/* Tricolor trust strip */}
-      <div className="h-1.5 w-full flex">
-        <div className="flex-1 bg-orange-500" />
-        <div className="flex-1 bg-white" />
-        <div className="flex-1 bg-green-600" />
-      </div>
+    <div className="theme-dark overflow-x-clip">
+      <section className="relative overflow-hidden border-b border-line bg-seva-bg">
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-4 top-4 font-deva text-[120px] md:text-[220px] leading-none text-saffron/[0.14]"
+        >
+          सेवा
+        </span>
+        <Container className="relative pt-10 md:pt-16 pb-10 md:pb-14">
+          <HeroIntro className="flex flex-col gap-4">
+            <SectionLabel index="03" tone="saffron">
+              Authorized digital Seva center
+            </SectionLabel>
+            <DisplayHeading as="h1" className="text-[44px] leading-[1] md:text-[72px] tracking-[-0.05em]">
+              Online Seva
+            </DisplayHeading>
+            <p className="max-w-2xl text-base md:text-lg text-seva-text">
+              Aadhar, PAN, certificates and other government services — pick a service and our staff will take care
+              of the paperwork for you.
+            </p>
+          </HeroIntro>
 
-      <section className="bg-primary text-white">
-        <div className="max-w-7xl mx-auto px-6 py-16">
-          <div className="flex flex-col items-center text-center gap-4">
-            <div className="relative w-28 h-28">
-              <HeroCanvas variant="seva" />
-            </div>
-            <HeroIntro className="flex flex-col items-center gap-4">
-              <span className="inline-flex items-center gap-2 uppercase tracking-[0.2em] text-white/60 text-xs font-bold">
-                <span className="material-symbols-outlined text-[16px]">workspace_premium</span>
-                Authorized Digital Seva Center
-              </span>
-              <h1 className="text-headline-lg font-extrabold">Online Seva</h1>
-              <p className="text-white/75 max-w-2xl">
-                Aadhar, PAN, certificates and other government services — pick a service
-                and our staff will take care of the paperwork for you.
-              </p>
-            </HeroIntro>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
-            {TRUST_POINTS.map((point) => (
-              <div
-                key={point.label}
-                className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-lg px-4 py-3"
+          <ul className="mt-8 grid gap-3 sm:grid-cols-3 max-w-3xl">
+            {TRUST_POINTS.map(({ icon: Icon, label }) => (
+              <li
+                key={label}
+                className="flex items-center gap-3 rounded-[12px] border border-seva-tile-line bg-seva-tile px-4 py-3"
               >
-                <span className="material-symbols-outlined text-green-400">{point.icon}</span>
-                <span className="text-sm text-white/80 font-medium">{point.label}</span>
-              </div>
+                <Icon aria-hidden className="size-[18px] shrink-0 text-saffron" strokeWidth={1.75} />
+                <span className="text-[15px] font-medium text-seva-text-2">{label}</span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </Container>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 py-12">
-        <SevaPageContent />
+      <section className="bg-seva-bg/60 py-12 md:py-16">
+        <Container>
+          <SevaPageContent />
+        </Container>
       </section>
     </div>
   );

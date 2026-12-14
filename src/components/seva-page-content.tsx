@@ -18,17 +18,17 @@ export function SevaPageContent() {
 
   return (
     <>
-      <Reveal stagger className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
+      <Reveal stagger className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-12 md:mb-16">
         {SEVA_SERVICES.map((service) => (
           <TiltCard key={service.id} maxTilt={5}>
             <button
               onClick={() => chooseService(service.name)}
-              className="w-full bg-white rounded-xl border border-outline-variant/60 border-l-4 border-l-green-600/70 p-5 flex flex-col items-center text-center gap-3 hover:border-primary hover:shadow-md transition-all"
+              className="w-full h-full min-h-[96px] bg-seva-tile rounded-[12px] border border-seva-tile-line p-4 flex flex-col items-start justify-between text-left gap-3 hover:border-saffron hover:shadow-[0_0_28px_-10px_rgba(255,138,31,0.6)] transition-[border-color,box-shadow]"
             >
-              <span className="material-symbols-outlined text-primary text-3xl">
+              <span className="material-symbols-outlined text-saffron text-2xl">
                 {service.icon}
               </span>
-              <span className="text-sm font-semibold text-on-surface">{service.name}</span>
+              <span className="text-[15px] font-bold leading-snug text-fg">{service.name}</span>
             </button>
           </TiltCard>
         ))}

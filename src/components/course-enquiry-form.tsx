@@ -42,16 +42,16 @@ export function CourseEnquiryForm({ preselected }: { preselected?: string }) {
     <form
       id="course-form"
       onSubmit={handleSubmit}
-      className="bg-white rounded-xl border border-outline-variant shadow-sm p-6 space-y-4 max-w-xl mx-auto"
+      className="scroll-mt-28 bg-panel rounded-[20px] border border-line p-5 md:p-7 space-y-5 max-w-xl mx-auto"
     >
-      <h3 className="text-headline-md text-primary">Enquire About a Course</h3>
+      <h3 className="font-display text-2xl md:text-[28px] font-bold tracking-[-0.04em] text-fg">Enquire About a Course</h3>
 
       <div>
-        <label className="block text-sm font-bold text-primary mb-2">Course</label>
+        <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Course</label>
         <select
           value={courseName}
           onChange={(e) => setCourseName(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary outline-none bg-white"
+          className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime"
         >
           {COURSES.map((course) => (
             <option key={course.id} value={course.name}>
@@ -62,33 +62,33 @@ export function CourseEnquiryForm({ preselected }: { preselected?: string }) {
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-primary mb-2">Your Name</label>
+        <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Your Name</label>
         <input
           required
           value={studentName}
           onChange={(e) => setStudentName(e.target.value)}
           placeholder="Full name"
-          className="w-full px-4 py-2.5 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+          className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-bold text-primary mb-2">Phone Number</label>
+        <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Phone Number</label>
         <input
           required
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
           placeholder="+91 98765 43210"
-          className="w-full px-4 py-2.5 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary outline-none"
+          className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime"
         />
       </div>
 
       {result && (
         <div
-          className={`rounded-lg px-4 py-3 text-sm font-medium ${
+          className={`rounded-[11px] px-4 py-3 text-sm font-medium ${
             result.ok
-              ? "bg-tertiary-container/10 text-tertiary-container"
-              : "bg-error-container text-on-error-container"
+              ? "border border-lime-edge bg-lime-tint text-lime"
+              : "border border-danger/60 bg-danger/10 text-danger-text"
           }`}
         >
           {result.message}
@@ -98,7 +98,7 @@ export function CourseEnquiryForm({ preselected }: { preselected?: string }) {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full py-3.5 bg-primary text-white font-bold rounded-lg shadow-md hover:brightness-110 active:scale-95 transition-all disabled:opacity-50"
+        className="w-full h-[52px] inline-flex items-center justify-center rounded-full bg-lime text-ink font-bold text-base hover:shadow-[0_0_28px_-4px_rgba(198,255,61,0.65)] active:scale-[0.98] transition-[box-shadow,transform] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
       >
         {submitting ? "Submitting…" : "Send Enquiry"}
       </button>
