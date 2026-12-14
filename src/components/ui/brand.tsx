@@ -12,7 +12,7 @@ export function BrandMark({
   subTone?: "lime" | "muted";
 }) {
   return (
-    <Link href="/" className={cx("flex items-center gap-3", className)} aria-label="Manish Cafe & Cyber Zone — home">
+    <Link href="/" className={cx("flex items-center gap-3", className)} aria-label="Manish Cafe Cyber Zone home">
       <span
         aria-hidden
         className={cx(

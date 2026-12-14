@@ -2,8 +2,24 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { availableStartHours, formatHour } from "@/lib/time";
-import { TiltCard } from "@/components/gsap/tilt-card";
-import { Reveal } from "@/components/gsap/reveal";
+import {
+  BOOKING_INPUT_CLASSES,
+  ConfirmButton,
+  DateChip,
+  FieldCaption,
+  SlotSummary,
+  StationLegend,
+  StationTile,
+  StepHeading,
+  StepIndicator,
+  TimeSlot,
+  hoursLabel,
+  isProStation,
+} from "@/components/gaming/booking-parts";
+import { cx } from "@/components/ui/cx";
+import { DurationSegment } from "@/components/gaming/booking-motion";
+import { Pop, StaggerIn } from "@/components/gsap/motion";
+import { ArrowUpRight } from "lucide-react";
 
 type Station = {
   id: string;
@@ -17,6 +33,45 @@ function todayISO() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
+
+// --- Display-only helpers (no booking logic) ---------------------------------
+
+const DATE_CHIP_DAYS = 7;
+const DURATION_OPTIONS = [1, 2, 3, 4];
+const FORM_ID = "gaming-booking-form";
+
+function isoFromDate(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Today + the next few days as YYYY-MM-DD, the same format todayISO() and the date input use. */
+function upcomingDates(): string[] {
+  const out: string[] = [];
+  const base = new Date();
+  for (let i = 0; i < DATE_CHIP_DAYS; i++) {
+    out.push(isoFromDate(new Date(base.getFullYear(), base.getMonth(), base.getDate() + i)));
+  }
+  return out;
+}
+
+/** "Today" / "Tomorrow" / "Wed 16". */
+function dateChipLabel(iso: string, index: number) {
+  if (index === 0) return "Today";
+  if (index === 1) return "Tomorrow";
+  const [y, m, d] = iso.split("-").map(Number);
+  const weekday = new Date(y, m - 1, d).toLocaleDateString("en-IN", { weekday: "short" });
+  return `${weekday} ${d}`;
+}
+
+function dateSummaryLabel(iso: string) {
+  const dates = upcomingDates();
+  const i = dates.indexOf(iso);
+  if (i >= 0) return dateChipLabel(iso, i);
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+}
+
+const hh = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 export function GamingBookingWidget({ stations }: { stations: Station[] }) {
   const [selectedStationId, setSelectedStationId] = useState(stations[0]?.id ?? "");
@@ -110,148 +165,189 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
     }
   }
 
+
+  // --- Display-only derived values ------------------------------------------
+  const dateOptions = upcomingDates();
+  const dateIsCustom = !dateOptions.includes(date);
+  const currentStep: 1 | 2 | 3 = !selectedStation ? 1 : startHour === null ? 2 : 3;
+  const whenLine = `${dateSummaryLabel(date)} · ${
+    startHour === null ? "Pick a start time" : `${hh(startHour)}–${hh(startHour + durationHours)}`
+  } · ${hoursLabel(durationHours)}`;
+  const confirmDisabled = !selectedStation || startHour === null || submitting;
+
+  /** Why a start time can't be picked, for the sub-label. Reads the same checks consecutiveFree uses. */
+  const slotDisabledReason = (h: number): string | null => {
+    if (consecutiveFree(h, durationHours)) return null;
+    if (isPastHour(h)) return "Past";
+    if (busyHours.has(h)) return "Booked";
+    return "Unavailable";
+  };
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-8">
-      {/* Station picker */}
-      <div className="space-y-4">
-        <h3 className="font-display text-2xl font-bold tracking-[-0.04em] text-fg">1. Choose a Station</h3>
-        <Reveal stagger className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {stations.map((station) => {
-            const active = selectedStationId === station.id;
-            return (
-              <TiltCard key={station.id} maxTilt={6}>
-                <button
-                  type="button"
-                  onClick={() => setSelectedStationId(station.id)}
-                  className={`w-full text-left p-4 rounded-[14px] border transition-all ${
-                    active
-                      ? "border-lime bg-lime-tint shadow-[0_0_28px_-8px_rgba(198,255,61,0.55)]"
-                      : "border-line bg-panel hover:border-line-strong"
+    <div>
+      <div className="rounded-card border border-line bg-panel p-4 md:p-6">
+        <StepIndicator current={currentStep} />
+        <hr className="my-5 border-line md:my-6" />
+
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,483fr)_minmax(0,437fr)_272px] lg:gap-5">
+          {/* 01 Station */}
+          <div className="space-y-4">
+            <StepHeading index="01">Choose a station</StepHeading>
+            <StationLegend />
+            <StaggerIn className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:gap-3" stagger={0.05}>
+              {stations.map((station) => (
+                <Pop key={station.id} active={selectedStationId === station.id} className="flex">
+                  <StationTile
+                    station={station}
+                    selected={selectedStationId === station.id}
+                    pro={isProStation(station, stations)}
+                    onSelect={() => setSelectedStationId(station.id)}
+                  />
+                </Pop>
+              ))}
+            </StaggerIn>
+          </div>
+
+          {/* 02 Date & time */}
+          <div className="space-y-5">
+            <StepHeading index="02">Pick date &amp; time</StepHeading>
+
+            <div>
+              <FieldCaption>Date</FieldCaption>
+              <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
+                {dateOptions.map((iso, i) => (
+                  <Pop key={iso} active={date === iso} className="flex shrink-0">
+                    <DateChip label={dateChipLabel(iso, i)} selected={date === iso} onSelect={() => setDate(iso)} />
+                  </Pop>
+                ))}
+                <label
+                  className={cx(
+                    "relative flex h-11 shrink-0 items-center rounded-lg border px-2.5 font-mono text-xs",
+                    dateIsCustom ? "border-lime bg-lime text-ink" : "border-line bg-panel-2 text-fg hover:border-line-strong",
+                  )}
+                >
+                  <span className="sr-only">Other date</span>
+                  <input
+                    type="date"
+                    min={todayISO()}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className={cx("bg-transparent outline-none", dateIsCustom ? "scheme-light" : "scheme-dark")}
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <FieldCaption>Duration</FieldCaption>
+              <DurationSegment options={DURATION_OPTIONS} value={durationHours} onChange={setDurationHours} />
+            </div>
+
+            <div>
+              <FieldCaption>Start time</FieldCaption>
+              {loadingSlots ? (
+                <p className="text-sm text-muted">Checking availability…</p>
+              ) : (
+                <StaggerIn className="grid grid-cols-3 gap-2" stagger={0.025} y={10} duration={0.4}>
+                  {hours.map((h) => (
+                    <Pop key={h} active={startHour === h} className="flex [&>button]:flex-1">
+                      <TimeSlot
+                        label={formatHour(h)}
+                        disabledReason={slotDisabledReason(h)}
+                        selected={startHour === h}
+                        onSelect={() => setStartHour(h)}
+                      />
+                    </Pop>
+                  ))}
+                </StaggerIn>
+              )}
+              <p className="mt-3 text-[15px] text-fg-2">Times are local to the café (IST).</p>
+            </div>
+          </div>
+
+          {/* 03 Confirm: summary + the details form (same fields and handler as before) */}
+          <div className="lg:sticky lg:top-32 lg:self-start">
+            <div className="mb-4 hidden lg:block">
+              <StepHeading index="03">Confirm</StepHeading>
+            </div>
+            <form
+              id={FORM_ID}
+              onSubmit={handleSubmit}
+              className="space-y-4 rounded-card border border-line-strong bg-ink p-5"
+            >
+              <div className="lg:hidden">
+                <StepHeading index="03">Confirm</StepHeading>
+              </div>
+              <SlotSummary
+                station={selectedStation}
+                whenLine={whenLine}
+                rate={selectedStation?.hourlyRate ?? 0}
+                durationHours={durationHours}
+                total={total}
+              />
+              <div>
+                <FieldCaption htmlFor="booking-name">Full name</FieldCaption>
+                <input
+                  id="booking-name"
+                  required
+                  value={customerName}
+                  onChange={(e) => setCustomerName(e.target.value)}
+                  placeholder="Your name"
+                  className={BOOKING_INPUT_CLASSES}
+                />
+              </div>
+              <div>
+                <FieldCaption htmlFor="booking-phone">Phone number</FieldCaption>
+                <input
+                  id="booking-phone"
+                  required
+                  value={customerPhone}
+                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  placeholder="+91 98765 43210"
+                  className={BOOKING_INPUT_CLASSES}
+                />
+              </div>
+
+              {result && (
+                <div
+                  role="status"
+                  className={`rounded-[11px] px-4 py-3 text-sm font-medium ${
+                    result.ok
+                      ? "border border-lime-edge bg-lime-tint text-lime"
+                      : "border border-danger/60 bg-danger/10 text-danger-text"
                   }`}
                 >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-fg">{station.name}</span>
-                    <span className={`material-symbols-outlined ${active ? "text-lime" : "text-cyan"}`}>
-                      {station.type === "PC" ? "desktop_windows" : "sports_esports"}
-                    </span>
-                  </div>
-                  <p className="text-sm text-muted mb-2">{station.specs}</p>
-                  <p className="font-mono text-sm text-lime">₹{station.hourlyRate}/hr</p>
-                </button>
-              </TiltCard>
-            );
-          })}
-        </Reveal>
+                  {result.message}
+                </div>
+              )}
+
+              <ConfirmButton submitting={submitting} disabled={confirmDisabled} />
+            </form>
+          </div>
+        </div>
       </div>
 
-      {/* Booking form */}
-      <div className="bg-panel rounded-[20px] border border-line p-5 md:p-7 space-y-6">
-        <div>
-          <h3 className="font-display text-2xl font-bold tracking-[-0.04em] text-fg mb-5">2. Pick Date &amp; Time</h3>
-          <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Date</label>
-          <input
-            type="date"
-            min={todayISO()}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime mb-5"
-          />
-
-          <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Duration</label>
-          <div className="flex gap-2 mb-5">
-            {[1, 2, 3, 4].map((d) => (
-              <button
-                key={d}
-                type="button"
-                onClick={() => setDurationHours(d)}
-                className={`flex-1 h-11 rounded-lg font-mono text-sm border transition-colors ${
-                  durationHours === d
-                    ? "bg-lime text-ink border-lime"
-                    : "border-line bg-panel-2 text-fg hover:border-line-strong"
-                }`}
-              >
-                {d}h
-              </button>
-            ))}
-          </div>
-
-          <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Start Time</label>
-          {loadingSlots ? (
-            <p className="text-sm text-muted">Checking availability…</p>
-          ) : (
-            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-              {hours.map((h) => {
-                const disabled = !consecutiveFree(h, durationHours);
-                return (
-                  <button
-                    key={h}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => setStartHour(h)}
-                    className={`h-11 px-2 whitespace-nowrap rounded-lg font-mono text-xs border transition-colors ${
-                      disabled
-                        ? "border-line/50 text-muted/50 bg-transparent cursor-not-allowed line-through"
-                        : startHour === h
-                          ? "bg-lime-chip text-lime border-lime"
-                          : "border-line bg-panel-2 text-fg hover:border-line-strong"
-                    }`}
-                  >
-                    {formatHour(h)}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+      {/* Mobile sticky summary bar. It is sticky (not fixed) inside the booking
+          block, so it stops at the end of this block and never covers the
+          sections below or the footer. Its Confirm submits the same form. */}
+      <div className="sticky bottom-0 z-40 -mx-5 mt-4 flex items-center justify-between gap-3 border-t border-line bg-ink/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:-mx-10 md:px-10 lg:hidden">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-fg-2">Your slot</p>
+          <p className="truncate font-mono text-sm text-fg">
+            {selectedStation
+              ? `${selectedStation.name} · ${hoursLabel(durationHours)} · ₹${total}`
+              : "Select a station to start"}
+          </p>
         </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4 pt-6 border-t border-line">
-          <h3 className="font-display text-2xl font-bold tracking-[-0.04em] text-fg">3. Your Details</h3>
-          <div>
-            <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Full Name</label>
-            <input
-              required
-              value={customerName}
-              onChange={(e) => setCustomerName(e.target.value)}
-              placeholder="Your name"
-              className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime"
-            />
-          </div>
-          <div>
-            <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Phone Number</label>
-            <input
-              required
-              value={customerPhone}
-              onChange={(e) => setCustomerPhone(e.target.value)}
-              placeholder="+91 98765 43210"
-              className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime"
-            />
-          </div>
-
-          <div className="flex items-center justify-between bg-panel-2 rounded-[11px] px-4 py-3 border border-line">
-            <span className="font-mono text-xs uppercase text-fg-2">Total Amount</span>
-            <span className="font-mono text-2xl text-lime">₹{total}</span>
-          </div>
-
-          {result && (
-            <div
-              className={`rounded-[11px] px-4 py-3 text-sm font-medium ${
-                result.ok
-                  ? "border border-lime-edge bg-lime-tint text-lime"
-                  : "border border-danger/60 bg-danger/10 text-danger-text"
-              }`}
-            >
-              {result.message}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={!selectedStation || startHour === null || submitting}
-            className="w-full h-[52px] inline-flex items-center justify-center rounded-full bg-lime text-ink font-bold text-base hover:shadow-[0_0_28px_-4px_rgba(198,255,61,0.65)] active:scale-[0.98] transition-[box-shadow,transform] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
-          >
-            {submitting ? "Booking…" : "Confirm Booking"}
-          </button>
-        </form>
+        <button
+          type="submit"
+          form={FORM_ID}
+          disabled={confirmDisabled}
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-lime px-5 text-base font-bold text-ink disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {submitting ? "Booking…" : "Confirm"}
+          {submitting ? null : <ArrowUpRight aria-hidden className="size-[18px]" />}
+        </button>
       </div>
     </div>
   );

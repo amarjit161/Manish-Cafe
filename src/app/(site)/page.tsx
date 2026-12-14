@@ -141,8 +141,8 @@ export default function HomePage() {
             as="h1"
             className="text-[56px] leading-[0.92] md:text-[80px] xl:text-[95px] xl:leading-[86px] tracking-[-0.05em]"
           >
-            <span className="block text-lime">Play.</span>
-            <span className="block">Print.</span>
+            <span className="block text-lime">Play.</span>{" "}
+            <span className="block">Print.</span>{" "}
             <span className="block">Upskill.</span>
           </DisplayHeading>
           <p className="max-w-[500px] text-base md:text-lg text-fg-2">
