@@ -2,14 +2,14 @@ import { CAFE_CLOSE_HOUR, CAFE_OPEN_HOUR } from "@/lib/site-data";
 
 /*
  * Public contact details shown across the redesigned site.
- * PLACEHOLDERS: replace these with the café's real details. No real phone,
- * WhatsApp, address or social links exist anywhere in the codebase yet.
+ * The phone/WhatsApp number is real. The items marked PLACEHOLDER still need
+ * the café's real details.
  */
 
 /** WhatsApp / phone number in international format, digits only (no "+"). */
-export const WHATSAPP_NUMBER = "910000000000"; // PLACEHOLDER
+export const WHATSAPP_NUMBER = "919911992968";
 export const PHONE_TEL = `+${WHATSAPP_NUMBER}`;
-export const PHONE_DISPLAY = "+91 XXXXX XXXXX"; // PLACEHOLDER
+export const PHONE_DISPLAY = "+91 99119 92968";
 export const ADDRESS = "[Street Address], [Locality], [City, PIN]"; // PLACEHOLDER
 /** Google Maps link for the address. Empty = map card is not clickable. */
 export const MAPS_URL = ""; // PLACEHOLDER
