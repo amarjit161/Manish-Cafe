@@ -33,13 +33,6 @@ import { BookingPreview } from "@/components/landing/booking-preview";
 
 const TICKER_ITEMS = ["Gaming", "Aadhaar Update", "PAN Card", "Tally Prime", "PS5", "Python", "Print & Scan"];
 
-// PLACEHOLDER figures from the design; replace with real numbers.
-const STATS = [
-  { value: "12+", label: "Gaming Rigs" },
-  { value: "50+", label: "Seva Services" },
-  { value: "500+", label: "Students Trained" },
-];
-
 const SEVA_ICONS: Record<(typeof SEVA_SERVICES)[number]["id"], LucideIcon> = {
   "aadhar-update": IdCard,
   "pan-application": FileText,
@@ -164,14 +157,6 @@ export default function HomePage() {
               Get Seva Help
             </LinkButton>
           </div>
-          <dl className="flex gap-6 md:gap-8 border-t border-line pt-6 max-w-[493px] whitespace-nowrap">
-            {STATS.map((s) => (
-              <div key={s.label} className="flex flex-col-reverse gap-1">
-                <dt className="text-[15px] text-fg-2">{s.label}</dt>
-                <dd className="font-mono text-[23px] text-fg">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
         <div className="relative aspect-[697/568] max-md:aspect-[350/265] overflow-hidden rounded-card border border-line bg-panel">

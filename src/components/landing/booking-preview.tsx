@@ -133,8 +133,8 @@ export function BookingPreview() {
         <aside className="flex flex-col rounded-card border border-line bg-panel-2/60 p-4 md:p-5" aria-live="polite">
           <p className="font-mono text-xs uppercase text-lime">Your slot</p>
           <p className="mt-3 hidden md:block font-display text-[31px] font-bold tracking-[-0.04em] text-fg">{seat}</p>
-          {/* PLACEHOLDER: ₹XX until real station rates are shown here */}
-          <p className="mt-2 font-mono text-base text-fg">{seat} · 2 hrs · ₹XX</p>
+          {/* Price left out on purpose; real rates are shown on /gaming. */}
+          <p className="mt-2 font-mono text-base text-fg">{seat} · 2 hrs</p>
           <p className="mt-2 font-mono text-xs text-muted">
             {date}&nbsp;&nbsp;/&nbsp;&nbsp;{time}–{addTwoHours(time)}
           </p>
