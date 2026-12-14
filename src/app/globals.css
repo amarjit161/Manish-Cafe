@@ -107,9 +107,116 @@
   --text-label-sm--font-weight: 500;
 }
 
+/* ------------------------------------------------------------------
+   Redesign tokens (dark "neighbourhood hub" theme, design/DESIGN-SPEC.md).
+   Deliberately named apart from the light Material tokens above
+   (surface/error/outline...) which the admin & customer portals still use.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-ink: #0b0d12;
+  --color-ink-footer: #0d1016;
+  --color-panel: #141821;
+  --color-panel-2: #1c2230;
+  --color-line: #2a3142;
+  --color-line-strong: #465366;
+
+  --color-fg: #f3f4ea;
+  --color-fg-2: #abb2c0;
+  --color-muted: #8b93a7;
+
+  --color-lime: #c6ff3d;
+  --color-lime-tint: #202a18;
+  --color-lime-edge: #465f28;
+  --color-lime-chip: #26341b;
+  --color-lime-panel: #1c241b;
+
+  --color-saffron: #ff8a1f;
+  --color-seva-bg: #141211;
+  --color-seva-card: #201916;
+  --color-seva-card-line: #433127;
+  --color-seva-tile: #241b17;
+  --color-seva-tile-line: #493427;
+  --color-seva-check: #2a1d15;
+  --color-seva-check-line: #583b27;
+  --color-seva-text: #c7b5a8;
+  --color-seva-text-2: #ecd6c3;
+
+  --color-cyan: #3de0ff;
+  --color-danger: #ff5a5a;
+  --color-danger-text: #ff7878;
+  --color-whatsapp: #25d366;
+  --color-whatsapp-ink: #0b2416;
+
+  --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-deva: var(--font-tiro-deva), serif;
+
+  --radius-card: 20px;
+  --radius-field: 11px;
+
+  --animate-ticker: ticker 38s linear infinite;
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 body {
   background: var(--color-background);
   color: var(--color-foreground);
+}
+
+/* Redesigned surfaces opt in with .theme-dark; portals keep the light theme. */
+body:has(.theme-dark) {
+  background: var(--color-ink);
+}
+
+.theme-dark {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (max-width: 767px) {
+  .theme-dark {
+    font-size: 16px;
+  }
+}
+
+/* Subtle film grain across the page. */
+.theme-dark::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.39;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.theme-dark :where(a, button, input, textarea, select, [tabindex]):focus-visible,
+.dark-chrome :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-lime);
+  outline-offset: 2px;
+}
+
+.theme-dark ::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ticker {
+    animation-play-state: paused;
+  }
 }
 
 .material-symbols-outlined {

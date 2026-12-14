@@ -1,70 +1,102 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { NAV_LINKS, SITE_NAME } from "@/lib/site-data";
+import { Menu, X } from "lucide-react";
+import { BrandMark } from "@/components/ui/brand";
+import { LinkButton } from "@/components/ui/button";
+import { cx } from "@/components/ui/cx";
+
+const LINKS = [
+  { href: "/gaming", label: "Gaming" },
+  { href: "/seva", label: "Seva" },
+  { href: "/courses", label: "Courses" },
+  { href: "/support", label: "Contact" },
+] as const;
 
 export function SiteNavbar() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  // Close the mobile menu after navigating.
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset on route change
+    setOpen(false);
+  }, [pathname]);
 
   return (
-    <>
-      <header className="sticky top-0 z-50 bg-primary text-white shadow-md">
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-4">
-          <Link href="/" className="text-xl font-black tracking-tight">
-            {SITE_NAME}
-          </Link>
-          <nav className="hidden md:flex items-center gap-2">
-            {NAV_LINKS.map((link) => {
-              const active = pathname === link.href;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-                    active
-                      ? "bg-white/15 text-white"
-                      : "text-white/70 hover:bg-white/10 hover:text-white"
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {link.icon}
-                  </span>
-                  {link.label}
-                </Link>
-              );
-            })}
-          </nav>
-          <a
-            href="tel:+910000000000"
-            className="hidden md:flex items-center gap-2 bg-secondary-container text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md hover:brightness-110 transition-all"
-          >
-            <span className="material-symbols-outlined text-[20px]">call</span>
-            Call Us
-          </a>
-        </div>
-      </header>
+    <header className="dark-chrome font-body sticky top-3 md:top-[26px] z-50 mx-5 md:mx-10 xl:mx-20 mt-3 md:mt-[26px]">
+      <div className="flex h-14 md:h-[65px] items-center justify-between rounded-[40px] border border-line bg-panel/85 pl-3 pr-2 md:pl-3 md:pr-3 backdrop-blur-[10px]">
+        <BrandMark />
 
-      {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-2 py-2 bg-white border-t border-outline-variant shadow-[0_-4px_10px_rgba(0,0,0,0.05)]">
-        {NAV_LINKS.map((link) => {
-          const active = pathname === link.href;
-          return (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={`flex flex-col items-center justify-center px-3 py-1 rounded-xl transition-colors ${
-                active ? "bg-surface-container text-secondary" : "text-on-surface-variant"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[22px]">
-                {link.icon}
-              </span>
-              <span className="text-[10px] font-medium">{link.label}</span>
+        <nav aria-label="Main" className="hidden md:flex items-center gap-1 lg:gap-2">
+          {LINKS.map((link) => {
+            const active = pathname === link.href;
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={active ? "page" : undefined}
+                className={cx(
+                  "rounded-full px-3 lg:px-4 py-2 text-base font-medium transition-colors",
+                  active ? "text-lime" : "text-fg-2 hover:text-fg",
+                )}
+              >
+                {link.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="hidden md:flex items-center gap-4 lg:gap-8">
+          <Link href="/customer/login" className="text-base font-bold text-fg hover:text-lime transition-colors">
+            Login
+          </Link>
+          <LinkButton href="/gaming" arrow>
+            Book a Seat
+          </LinkButton>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+          className="md:hidden flex size-11 items-center justify-center rounded-full border border-line-strong bg-panel-2 text-fg"
+        >
+          {open ? <X className="size-5" strokeWidth={1.75} /> : <Menu className="size-5" strokeWidth={1.75} />}
+        </button>
+      </div>
+
+      {open ? (
+        <div
+          id="mobile-menu"
+          className="md:hidden mt-2 rounded-card border border-line bg-panel/95 p-3 backdrop-blur-[10px] shadow-2xl"
+        >
+          <nav aria-label="Mobile" className="flex flex-col">
+            {LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={cx(
+                  "flex min-h-12 items-center rounded-xl px-4 text-lg font-medium",
+                  pathname === link.href ? "text-lime" : "text-fg hover:bg-panel-2",
+                )}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <Link href="/customer/login" className="flex min-h-12 items-center rounded-xl px-4 text-lg font-bold text-fg hover:bg-panel-2">
+              Login
             </Link>
-          );
-        })}
-      </nav>
-    </>
+          </nav>
+          <LinkButton href="/gaming" arrow block size="lg" className="mt-2">
+            Book a Seat
+          </LinkButton>
+        </div>
+      ) : null}
+    </header>
   );
 }
