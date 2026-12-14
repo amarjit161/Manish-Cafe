@@ -2,22 +2,21 @@ import { CAFE_CLOSE_HOUR, CAFE_OPEN_HOUR } from "@/lib/site-data";
 
 /*
  * Public contact details shown across the redesigned site.
- * The phone/WhatsApp number is real. The items marked PLACEHOLDER still need
- * the café's real details.
+ * Real café details. Opening hours come from site-data.ts.
  */
 
 /** WhatsApp / phone number in international format, digits only (no "+"). */
 export const WHATSAPP_NUMBER = "919911992968";
 export const PHONE_TEL = `+${WHATSAPP_NUMBER}`;
 export const PHONE_DISPLAY = "+91 99119 92968";
-export const ADDRESS = "[Street Address], [Locality], [City, PIN]"; // PLACEHOLDER
+export const ADDRESS = "A-10, Street No. 5, near Baba Balak Nath Mandir, Chander Vihar, Mandawali, Delhi, 110092";
 /** Google Maps link for the address. Empty = map card is not clickable. */
-export const MAPS_URL = ""; // PLACEHOLDER
+export const MAPS_URL = "https://share.google/9eLhiHDEzrXwQaUHD";
 
 /** Social profiles. An empty string hides that icon (no dead links). */
 export const SOCIAL_LINKS = {
-  instagram: "", // PLACEHOLDER
-  facebook: "", // PLACEHOLDER
+  instagram: "", // none yet; add a URL to show the icon
+  facebook: "https://www.facebook.com/manishcybercafedelhi/",
 } as const;
 
 function shortHour(hour: number) {
