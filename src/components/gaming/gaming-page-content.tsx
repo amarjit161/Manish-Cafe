@@ -1,0 +1,296 @@
+import Image from "next/image";
+import { Armchair, Gamepad2, Monitor, RotateCw, Wifi, type LucideIcon } from "lucide-react";
+import { GamingBookingWidget } from "@/components/gaming-booking-widget";
+import { GamingFaq } from "@/components/gaming/gaming-faq";
+import { HeroIntro } from "@/components/gsap/hero-intro";
+import { SplineHero } from "@/components/landing/spline-hero";
+import { Container } from "@/components/ui/container";
+import { cx } from "@/components/ui/cx";
+import { DisplayHeading, SectionLabel } from "@/components/ui/section-label";
+
+/**
+ * Happy Hours and Party Pack are "EDIT ME" in the design: no real price yet.
+ * TODO: owner to give real values, then flip this on and fill PROMO_RATES.
+ */
+const SHOW_PROMO_RATES = false;
+
+const PROMO_RATES = [
+  { title: "Happy Hours", value: "₹___/hr", note: "9AM–12PM" },
+  { title: "Party Pack", value: "4 players · 3 hrs", note: "For a group gaming session." },
+];
+
+// Design copy. TODO: owner to confirm these rules.
+const FLOOR_RULES = [
+  "Arrive 5 min early",
+  "Slots auto-release after 15 min",
+  "Bring your own account login",
+  "No food near the rigs",
+];
+
+type Station = {
+  id: string;
+  name: string;
+  type: "PC" | "CONSOLE";
+  specs: string;
+  hourlyRate: number;
+};
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+export function GamingPageContent({ stations }: { stations: Station[] }) {
+  // Everything shown about the floor is derived from the real station list.
+  const pcCount = stations.filter((s) => s.type === "PC").length;
+  const consoleCount = stations.filter((s) => s.type === "CONSOLE").length;
+  const rates = stations.map((s) => s.hourlyRate);
+  const minRate = rates.length ? Math.min(...rates) : null;
+  const ratesVary = rates.length > 0 && Math.max(...rates) !== minRate;
+  const rateLabel = minRate === null ? null : `${ratesVary ? "From " : ""}₹${minRate}/hr`;
+
+  const heroChips = [
+    pcCount ? plural(pcCount, "gaming PC", "gaming PCs") : null,
+    consoleCount ? plural(consoleCount, "PS5", "PS5s") : null,
+    rateLabel,
+  ].filter(Boolean) as string[];
+
+  return (
+    <div className="theme-dark overflow-x-clip pb-16 md:pb-24">
+      {/* 1. Hero */}
+      <section className="relative">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 opacity-60"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(61,224,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(61,224,255,0.07) 1px, transparent 1px)",
+            backgroundSize: "42px 42px",
+            maskImage: "linear-gradient(to bottom, black, transparent)",
+          }}
+        />
+        <Container className="grid items-center gap-6 pt-8 md:gap-10 md:pt-9 lg:grid-cols-[minmax(0,1fr)_minmax(0,694px)]">
+          <HeroIntro className="flex flex-col gap-4 md:gap-5">
+            <SectionLabel index="01" tone="cyan">
+              Gaming floor
+            </SectionLabel>
+            <DisplayHeading as="h1" className="text-[52px] leading-[0.95] md:text-[88px] tracking-[-0.05em]">
+              <span className="block">Gaming</span> <span className="block text-lime">House</span>
+            </DisplayHeading>
+            <p className="max-w-[490px] text-base md:text-lg text-fg-2">
+              High-end gaming PCs and PS5 consoles. Pick your station, pick your slot, and walk straight in.
+            </p>
+            {heroChips.length ? (
+              <ul className="flex flex-wrap gap-2">
+                {heroChips.map((chip) => (
+                  <li
+                    key={chip}
+                    className="rounded-full border border-line-strong px-3 py-1.5 font-mono text-xs text-fg-2"
+                  >
+                    {chip}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {/* "● N STATIONS FREE NOW" pill is hidden on purpose: the page only
+                knows bookings for one station at a time, so the number can't be
+                computed. TODO: connect backend (per-station availability). */}
+          </HeroIntro>
+
+          <div className="relative aspect-[350/224] overflow-hidden rounded-card border border-line bg-panel lg:aspect-auto lg:h-[460px]">
+            <SplineHero />
+            <span className="pointer-events-none absolute left-3.5 top-3.5 flex items-center gap-2 rounded-full border border-line-strong bg-ink/70 px-3 py-1.5 font-mono text-xs uppercase text-lime backdrop-blur">
+              <span className="size-2 rounded-full bg-lime ring-2 ring-lime/30" aria-hidden />
+              3D Spline scene
+            </span>
+            <span className="pointer-events-none absolute bottom-3.5 left-3.5 flex items-center gap-2 rounded-full border border-line-strong bg-ink/70 px-3 py-1.5 font-mono text-xs text-fg backdrop-blur">
+              <RotateCw aria-hidden className="size-3.5" /> Drag to look around
+            </span>
+          </div>
+        </Container>
+      </section>
+
+      {/* 2. Booking */}
+      <section id="book" className="scroll-mt-28 pt-12 md:pt-[70px]">
+        <Container>
+          <SectionLabel tone="cyan">Gaming / Reservations</SectionLabel>
+          <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
+            Pick your rig. Lock it in.
+          </DisplayHeading>
+          {stations.length === 0 ? (
+            <p className="rounded-card border border-line bg-panel p-6 text-fg-2">
+              No gaming stations are set up yet. Please check back soon.
+            </p>
+          ) : (
+            <GamingBookingWidget stations={stations} />
+          )}
+        </Container>
+      </section>
+
+      {/* 3. Rates */}
+      {rateLabel ? (
+        <section className="pt-14 md:pt-[90px]">
+          <Container>
+            <SectionLabel index="02" tone="cyan">
+              Rates
+            </SectionLabel>
+            <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
+              Simple pricing.
+            </DisplayHeading>
+            <div className={cx("grid gap-3", SHOW_PROMO_RATES ? "md:grid-cols-3" : "md:grid-cols-[minmax(0,408px)]")}>
+              <RateCard title="Hourly" tag="Standard" value={rateLabel} note="Pay for the time you book." highlight />
+              {SHOW_PROMO_RATES
+                ? PROMO_RATES.map((r) => <RateCard key={r.title} title={r.title} value={r.value} note={r.note} />)
+                : null}
+            </div>
+          </Container>
+        </section>
+      ) : null}
+
+      {/* 4. What's inside */}
+      <section className="pt-14 md:pt-[90px]">
+        <Container>
+          <SectionLabel index="03" tone="cyan">
+            The setup
+          </SectionLabel>
+          <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
+            What&rsquo;s inside.
+          </DisplayHeading>
+          <div className="grid gap-3 lg:grid-cols-2">
+            <div className="relative flex min-h-[220px] flex-col justify-end overflow-hidden rounded-card border border-line-strong p-4 lg:min-h-[352px] md:p-5">
+              <Image
+                src="/gaming-stations.webp"
+                alt="Row of gaming PCs with glowing blue monitors"
+                fill
+                sizes="(max-width: 1023px) 100vw, 640px"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-linear-to-t from-ink via-ink/40 to-transparent" aria-hidden />
+              <span className="absolute left-3.5 top-3.5 rounded-full border border-line-strong bg-ink/70 px-3 py-1.5 font-mono text-[11px] uppercase text-cyan backdrop-blur">
+                Gaming room preview
+              </span>
+              <div className="relative">
+                <Monitor aria-hidden className="size-4 text-cyan" />
+                <h3 className="mt-2 font-display text-[26px] font-bold tracking-[-0.04em] text-fg md:text-[30px]">
+                  Pro gear
+                </h3>
+                {/* Design copy. TODO: owner to confirm the hardware line. */}
+                <p className="mt-1 text-fg-2">RTX 3060 PCs, mechanical keyboards</p>
+              </div>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {consoleCount ? (
+                <SetupTile
+                  icon={Gamepad2}
+                  title="PS5 lounge"
+                  text={`${plural(consoleCount, "console", "consoles")}, big screens`}
+                  teal
+                  className="sm:col-span-2"
+                />
+              ) : null}
+              {/* Design copy. TODO: owner to confirm. */}
+              <SetupTile icon={Wifi} title="Fast internet" text="Low-ping wired connection" />
+              <SetupTile icon={Armchair} title="AC & comfy seats" text="Air-conditioned gaming floor" />
+            </div>
+          </div>
+        </Container>
+      </section>
+
+      {/* 5. Floor rules */}
+      <section className="pt-14 md:pt-[90px]">
+        <Container>
+          <SectionLabel index="04" tone="cyan">
+            Floor rules
+          </SectionLabel>
+          <ol className="mt-4 grid rounded-card border border-line bg-panel px-4 md:grid-cols-4 md:gap-6 md:px-7 md:py-5">
+            {FLOOR_RULES.map((rule, i) => (
+              <li
+                key={rule}
+                className="flex items-baseline gap-3 border-line py-3.5 not-last:border-b md:flex-col md:gap-1 md:border-b-0! md:py-0"
+              >
+                <span className="font-mono text-lg text-lime md:text-[22px]">0{i + 1}</span>
+                <span className="font-bold text-fg md:text-[17px]">{rule}</span>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
+
+      {/* 6. FAQ */}
+      <section className="pt-14 md:pt-[80px]">
+        <Container className="grid gap-6 lg:grid-cols-[340px_1fr] lg:gap-10">
+          <div>
+            <SectionLabel index="05" tone="cyan">
+              Quick answers
+            </SectionLabel>
+            <DisplayHeading className="mt-3 text-[34px] leading-[1.05] md:text-[52px]">Gaming FAQ.</DisplayHeading>
+            <p className="mt-3 text-fg-2">Good to know before you book.</p>
+          </div>
+          <GamingFaq />
+        </Container>
+      </section>
+    </div>
+  );
+}
+
+function RateCard({
+  title,
+  tag,
+  value,
+  note,
+  highlight,
+}: {
+  title: string;
+  tag?: string;
+  value: string;
+  note: string;
+  highlight?: boolean;
+}) {
+  return (
+    <div
+      className={cx(
+        "rounded-card border p-5 md:p-6",
+        highlight ? "border-lime-edge bg-lime-tint" : "border-line bg-panel",
+      )}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-display text-2xl font-bold tracking-[-0.04em] text-fg">{title}</h3>
+        {tag ? (
+          <span className="rounded-full border border-lime-edge bg-lime-chip px-3 py-1 font-mono text-xs uppercase text-lime">
+            {tag}
+          </span>
+        ) : null}
+      </div>
+      <p className={cx("mt-3 font-mono text-[30px] md:text-[34px]", highlight ? "text-lime" : "text-fg")}>{value}</p>
+      <p className="mt-2 text-fg-2">{note}</p>
+    </div>
+  );
+}
+
+function SetupTile({
+  icon: Icon,
+  title,
+  text,
+  teal,
+  className,
+}: {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  teal?: boolean;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cx(
+        "rounded-card border p-4 md:p-5",
+        teal ? "border-[#244047] bg-[#13242A]" : "border-line bg-panel",
+        className,
+      )}
+    >
+      <span className="flex size-8 items-center justify-center rounded-lg border border-cyan/30 bg-cyan/10 text-cyan">
+        <Icon aria-hidden className="size-4" />
+      </span>
+      <h3 className="mt-3 font-display text-[22px] font-bold tracking-[-0.04em] text-fg xl:text-[24px]">{title}</h3>
+      <p className="mt-1 text-fg-2">{text}</p>
+    </div>
+  );
+}
