@@ -1,13 +1,11 @@
-import { prisma } from "@/lib/prisma";
 import { GamingPageContent } from "@/components/gaming/gaming-page-content";
+import { getActiveStations } from "@/lib/stations";
 
 export const dynamic = "force-dynamic";
 
-export default async function GamingPage() {
-  const stations = await prisma.station.findMany({
-    where: { isActive: true },
-    orderBy: [{ type: "asc" }, { name: "asc" }],
-  });
-
-  return <GamingPageContent stations={stations} />;
+export default function GamingPage() {
+  // Not awaited: the page shell (hero, headings, rules, FAQ) is sent right
+  // away and the station-dependent parts stream in through <Suspense>.
+  // Stations come from a 5-minute cache; bookings stay live (/api/bookings).
+  return <GamingPageContent stations={getActiveStations()} />;
 }

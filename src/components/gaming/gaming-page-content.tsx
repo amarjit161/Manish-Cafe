@@ -1,8 +1,16 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import { Armchair, Gamepad2, Monitor, RotateCw, Wifi, type LucideIcon } from "lucide-react";
 import { GamingBookingWidget } from "@/components/gaming-booking-widget";
 import { GamingFaq } from "@/components/gaming/gaming-faq";
 import { stationKind } from "@/components/gaming/booking-parts";
+import {
+  BookingSkeleton,
+  HeroChipsSkeleton,
+  RateCardSkeleton,
+  SetupTileSkeleton,
+  TextLineSkeleton,
+} from "@/components/gaming/booking-skeleton";
 import { HeroIntro } from "@/components/gsap/hero-intro";
 import { ParallaxCard, SplitHeading, StaggerIn } from "@/components/gsap/motion";
 import { SplineHero } from "@/components/landing/spline-hero";
@@ -54,8 +62,8 @@ function gpuNames(stations: Station[]) {
   return [...found].sort((a, b) => Number(a.replace(/\D/g, "")) - Number(b.replace(/\D/g, "")));
 }
 
-export function GamingPageContent({ stations }: { stations: Station[] }) {
-  // Everything shown about the floor is derived from the real station list.
+/** Everything shown about the floor, derived from the real station list. */
+function floorSummary(stations: Station[]) {
   const pcCount = stations.filter((s) => s.type === "PC").length;
   const consoles = stations.filter((s) => s.type === "CONSOLE");
   const consoleCount = consoles.length;
@@ -91,6 +99,93 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
     rateLabel,
   ].filter(Boolean) as string[];
 
+  return { heroChips, rateLabel, proGearText, loungeText, consoleCount };
+}
+
+type StationsPromise = Promise<Station[]>;
+
+// --- Parts that need the station list. Each awaits the same promise inside
+// its own <Suspense>, so the rest of the page streams without waiting. ------
+
+async function HeroChips({ stations }: { stations: StationsPromise }) {
+  const { heroChips } = floorSummary(await stations);
+  if (!heroChips.length) return null;
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {heroChips.map((chip) => (
+        <li key={chip} className="rounded-full border border-line-strong px-3 py-1.5 font-mono text-xs text-fg-2">
+          {chip}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function BookingArea({ stations }: { stations: StationsPromise }) {
+  const list = await stations;
+  if (list.length === 0) {
+    return (
+      <p className="rounded-card border border-line bg-panel p-6 text-fg-2">
+        No gaming stations are set up yet. Please check back soon.
+      </p>
+    );
+  }
+  return <GamingBookingWidget stations={list} />;
+}
+
+function RatesShell({ children }: { children: React.ReactNode }) {
+  return (
+    <section className="pt-14 md:pt-[90px]">
+      <Container>
+        <SectionLabel index="02" tone="cyan">
+          Rates
+        </SectionLabel>
+        <SplitHeading>
+          <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
+            Simple pricing.
+          </DisplayHeading>
+        </SplitHeading>
+        {children}
+      </Container>
+    </section>
+  );
+}
+
+async function RatesSection({ stations }: { stations: StationsPromise }) {
+  const { rateLabel } = floorSummary(await stations);
+  if (!rateLabel) return null;
+  return (
+    <RatesShell>
+      <StaggerIn className={cx("grid gap-3", SHOW_PROMO_RATES ? "md:grid-cols-3" : "md:grid-cols-[minmax(0,408px)]")}>
+        <RateCard title="Hourly" tag="Standard" value={rateLabel} note="Pay for the time you book." highlight />
+        {SHOW_PROMO_RATES
+          ? PROMO_RATES.map((r) => <RateCard key={r.title} title={r.title} value={r.value} note={r.note} />)
+          : null}
+      </StaggerIn>
+    </RatesShell>
+  );
+}
+
+async function ProGearText({ stations }: { stations: StationsPromise }) {
+  const { proGearText } = floorSummary(await stations);
+  // GPUs come from station specs; "mechanical keyboards" is design copy.
+  return <p className="mt-1 text-fg-2">{proGearText}</p>;
+}
+
+async function ConsoleLoungeTile({ stations }: { stations: StationsPromise }) {
+  const { consoleCount, loungeText } = floorSummary(await stations);
+  if (!consoleCount) return null;
+  return (
+    <SetupTile icon={Gamepad2} title="Console lounge" text={`${loungeText}, big screens`} teal className="sm:col-span-2" />
+  );
+}
+
+/**
+ * The /gaming page. `stations` is a promise: the hero, headings, rules and FAQ
+ * render straight away, and the parts that need stations stream in behind
+ * skeletons of the same size.
+ */
+export function GamingPageContent({ stations }: { stations: StationsPromise }) {
   return (
     <div className="theme-dark overflow-x-clip pb-16 md:pb-24">
       {/* 1. Hero */}
@@ -118,18 +213,9 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
             <p className="max-w-[490px] text-base md:text-lg text-fg-2">
               High-end gaming PCs and PS5 consoles. Pick your station, pick your slot, and walk straight in.
             </p>
-            {heroChips.length ? (
-              <ul className="flex flex-wrap gap-2">
-                {heroChips.map((chip) => (
-                  <li
-                    key={chip}
-                    className="rounded-full border border-line-strong px-3 py-1.5 font-mono text-xs text-fg-2"
-                  >
-                    {chip}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <Suspense fallback={<HeroChipsSkeleton />}>
+              <HeroChips stations={stations} />
+            </Suspense>
             {/* "● N STATIONS FREE NOW" pill is hidden on purpose: the page only
                 knows bookings for one station at a time, so the number can't be
                 computed. TODO: connect backend (per-station availability). */}
@@ -157,37 +243,22 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
               Pick your rig. Lock it in.
             </DisplayHeading>
           </SplitHeading>
-          {stations.length === 0 ? (
-            <p className="rounded-card border border-line bg-panel p-6 text-fg-2">
-              No gaming stations are set up yet. Please check back soon.
-            </p>
-          ) : (
-            <GamingBookingWidget stations={stations} />
-          )}
+          <Suspense fallback={<BookingSkeleton />}>
+            <BookingArea stations={stations} />
+          </Suspense>
         </Container>
       </section>
 
       {/* 3. Rates */}
-      {rateLabel ? (
-        <section className="pt-14 md:pt-[90px]">
-          <Container>
-            <SectionLabel index="02" tone="cyan">
-              Rates
-            </SectionLabel>
-            <SplitHeading>
-              <DisplayHeading className="mt-3 mb-6 text-[34px] leading-[1.05] md:mb-7 md:text-[52px]">
-                Simple pricing.
-              </DisplayHeading>
-            </SplitHeading>
-            <StaggerIn className={cx("grid gap-3", SHOW_PROMO_RATES ? "md:grid-cols-3" : "md:grid-cols-[minmax(0,408px)]")}>
-              <RateCard title="Hourly" tag="Standard" value={rateLabel} note="Pay for the time you book." highlight />
-              {SHOW_PROMO_RATES
-                ? PROMO_RATES.map((r) => <RateCard key={r.title} title={r.title} value={r.value} note={r.note} />)
-                : null}
-            </StaggerIn>
-          </Container>
-        </section>
-      ) : null}
+      <Suspense
+        fallback={
+          <RatesShell>
+            <RateCardSkeleton />
+          </RatesShell>
+        }
+      >
+        <RatesSection stations={stations} />
+      </Suspense>
 
       {/* 4. What's inside */}
       <section className="pt-14 md:pt-[90px]">
@@ -218,21 +289,16 @@ export function GamingPageContent({ stations }: { stations: Station[] }) {
                 <h3 className="mt-2 font-display text-[26px] font-bold tracking-[-0.04em] text-fg md:text-[30px]">
                   Pro gear
                 </h3>
-                {/* GPUs come from station specs; "mechanical keyboards" is design copy. */}
-                <p className="mt-1 text-fg-2">{proGearText}</p>
+                <Suspense fallback={<TextLineSkeleton />}>
+                  <ProGearText stations={stations} />
+                </Suspense>
               </div>
             </div>
 
             <StaggerIn className="grid gap-3 sm:grid-cols-2" stagger={0.1}>
-              {consoleCount ? (
-                <SetupTile
-                  icon={Gamepad2}
-                  title="Console lounge"
-                  text={`${loungeText}, big screens`}
-                  teal
-                  className="sm:col-span-2"
-                />
-              ) : null}
+              <Suspense fallback={<SetupTileSkeleton className="sm:col-span-2" />}>
+                <ConsoleLoungeTile stations={stations} />
+              </Suspense>
               {/* Design copy. TODO: owner to confirm. */}
               <SetupTile icon={Wifi} title="Fast internet" text="Low-ping wired connection" />
               <SetupTile icon={Armchair} title="AC & comfy seats" text="Air-conditioned gaming floor" />
