@@ -50,7 +50,7 @@ export function SiteNavbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-4 lg:gap-8">
-          <Link href="/customer/login" className="text-base font-bold text-fg hover:text-lime transition-colors">
+          <Link href="/login" className="text-base font-bold text-fg hover:text-lime transition-colors">
             Login
           </Link>
           <LinkButton href="/gaming" arrow>
@@ -88,7 +88,7 @@ export function SiteNavbar() {
                 {link.label}
               </Link>
             ))}
-            <Link href="/customer/login" className="flex min-h-12 items-center rounded-xl px-4 text-lg font-bold text-fg hover:bg-panel-2">
+            <Link href="/login" className="flex min-h-12 items-center rounded-xl px-4 text-lg font-bold text-fg hover:bg-panel-2">
               Login
             </Link>
           </nav>

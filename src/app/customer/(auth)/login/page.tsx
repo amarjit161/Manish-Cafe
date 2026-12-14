@@ -29,7 +29,7 @@ export default function CustomerLoginPage() {
       footer={
         <>
           New here?{" "}
-          <Link href="/customer/signup" className={AUTH_LINK_CLASSNAME}>
+          <Link href="/signup" className={AUTH_LINK_CLASSNAME}>
             Create account
           </Link>
         </>
@@ -57,7 +57,7 @@ export default function CustomerLoginPage() {
         />
         <div className="flex items-center justify-end gap-4">
           {/* TODO: connect backend: "Login with OTP instead" link is hidden until OTP sign-in exists. */}
-          <Link href="/customer/forgot-password" className="inline-flex min-h-11 items-center text-[15px] font-bold text-fg hover:text-lime">
+          <Link href="/forgot-password" className="inline-flex min-h-11 items-center text-[15px] font-bold text-fg hover:text-lime">
             Forgot password?
           </Link>
         </div>

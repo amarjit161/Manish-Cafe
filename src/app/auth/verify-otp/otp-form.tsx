@@ -145,7 +145,7 @@ export function OtpForm() {
         </button>
       </form>
       <Link
-        href="/customer/login"
+        href="/login"
         className="mt-6 inline-flex min-h-11 items-center gap-2 text-[15px] font-bold text-fg hover:text-lime"
       >
         <ArrowLeft aria-hidden className="size-4" /> Back to login

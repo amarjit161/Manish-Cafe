@@ -36,7 +36,7 @@ export default function CustomerSignupPage() {
       footer={
         <>
           Already registered?{" "}
-          <Link href="/customer/login" className={AUTH_LINK_CLASSNAME}>
+          <Link href="/login" className={AUTH_LINK_CLASSNAME}>
             Login
           </Link>
         </>
