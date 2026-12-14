@@ -2,8 +2,16 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { AuthCard, AuthFieldError, AuthFieldSuccess, AUTH_INPUT_CLASSNAME } from "@/components/auth/auth-card";
+import { ArrowLeft, Lock } from "lucide-react";
+import {
+  ArrowLabel,
+  AuthCard,
+  AuthFieldError,
+  AuthFieldSuccess,
+  AUTH_SUBMIT_CLASSNAME,
+} from "@/components/auth/auth-card";
 import { SubmitButton } from "@/components/auth/submit-button";
+import { Input } from "@/components/ui/input";
 import { requestPasswordReset } from "@/lib/auth/actions";
 
 export default function RetailerForgotPasswordPage() {
@@ -11,28 +19,25 @@ export default function RetailerForgotPasswordPage() {
 
   return (
     <AuthCard
+      icon={<Lock aria-hidden className="size-5" strokeWidth={1.75} />}
+      eyebrow="Retailer / Account recovery"
       title="Reset your password"
-      subtitle="Manish Cafe & Cyber Zone"
-      accentClassName="bg-secondary-container"
-      footer={
-        <Link href="/retailer/login" className="text-primary underline">
-          Back to login
-        </Link>
-      }
+      subtitle="Enter your registered email. We'll send you a link to reset your password."
     >
-      <form action={formAction} className="space-y-4" noValidate>
+      <form action={formAction} className="space-y-5" noValidate>
         <AuthFieldError message={state?.error} />
         <AuthFieldSuccess message={state?.success} />
-        <div className="space-y-1">
-          <label htmlFor="email" className="text-label-sm text-on-surface-variant">
-            Email
-          </label>
-          <input id="email" name="email" type="email" autoComplete="email" required className={AUTH_INPUT_CLASSNAME} />
-        </div>
-        <SubmitButton className="w-full rounded-lg bg-secondary-container text-on-secondary-container py-2 font-semibold disabled:opacity-60">
-          Send reset link
+        <Input id="email" name="email" type="email" autoComplete="email" required label="Email" placeholder="you@example.com" />
+        <SubmitButton className={AUTH_SUBMIT_CLASSNAME}>
+          <ArrowLabel>Send reset link</ArrowLabel>
         </SubmitButton>
       </form>
+      <Link
+        href="/retailer/login"
+        className="mt-6 inline-flex min-h-11 items-center gap-2 text-[15px] font-bold text-fg hover:text-lime"
+      >
+        <ArrowLeft aria-hidden className="size-4" /> Back to login
+      </Link>
     </AuthCard>
   );
 }

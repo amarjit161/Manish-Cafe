@@ -2,7 +2,15 @@ import Link from "next/link";
 import { cx } from "./cx";
 
 /** Lime ✦ tile + "MANISH CAFE / CYBER ZONE" lockup. */
-export function BrandMark({ className, compact }: { className?: string; compact?: boolean }) {
+export function BrandMark({
+  className,
+  compact,
+  subTone = "lime",
+}: {
+  className?: string;
+  compact?: boolean;
+  subTone?: "lime" | "muted";
+}) {
   return (
     <Link href="/" className={cx("flex items-center gap-3", className)} aria-label="Manish Cafe & Cyber Zone — home">
       <span
@@ -23,7 +31,7 @@ export function BrandMark({ className, compact }: { className?: string; compact?
         >
           MANISH CAFE
         </span>
-        <span className="mt-1 font-mono text-xs text-lime">CYBER ZONE</span>
+        <span className={cx("mt-1 font-mono text-xs", subTone === "lime" ? "text-lime" : "text-fg-2")}>CYBER ZONE</span>
       </span>
     </Link>
   );

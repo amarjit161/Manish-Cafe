@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { AuthCard, AuthFieldError, AUTH_INPUT_CLASSNAME } from "@/components/auth/auth-card";
+import { ArrowLabel, AuthCard, AUTH_LINK_CLASSNAME, AUTH_SUBMIT_CLASSNAME } from "@/components/auth/auth-card";
 import { SubmitButton } from "@/components/auth/submit-button";
+import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { signInCustomer } from "@/lib/auth/actions";
 
 export default function CustomerLoginPage() {
@@ -11,45 +13,55 @@ export default function CustomerLoginPage() {
 
   return (
     <AuthCard
-      title="Customer Login"
-      subtitle="Manish Cafe & Cyber Zone"
-      accentClassName="bg-primary"
+      layout="split"
+      panel={{
+        headline: (
+          <>
+            Welcome back,
+            <br /> player.
+          </>
+        ),
+        sub: "Your neighbourhood spot to play, print and upskill.",
+      }}
+      eyebrow="01 / Account access"
+      title="Login"
+      subtitle="Sign in to manage your bookings and requests."
       footer={
         <>
-          <Link href="/customer/forgot-password" className="text-primary underline">
-            Forgot password?
-          </Link>
-          <span className="mx-2">·</span>
-          <Link href="/customer/signup" className="text-primary underline">
-            Create an account
+          New here?{" "}
+          <Link href="/customer/signup" className={AUTH_LINK_CLASSNAME}>
+            Create account
           </Link>
         </>
       }
     >
-      <form action={formAction} className="space-y-4" noValidate>
-        <AuthFieldError message={state?.error} />
-        <div className="space-y-1">
-          <label htmlFor="email" className="text-label-sm text-on-surface-variant">
-            Email
-          </label>
-          <input id="email" name="email" type="email" autoComplete="email" required className={AUTH_INPUT_CLASSNAME} />
+      <form action={formAction} className="space-y-5" noValidate>
+        {/* The design shows "Mobile Number (+91)"; the backend signs in by email, so the email field stays. */}
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          required
+          label="Email"
+          placeholder="you@example.com"
+        />
+        <PasswordInput
+          id="password"
+          name="password"
+          autoComplete="current-password"
+          required
+          label="Password"
+          placeholder="Enter your password"
+          error={state?.error}
+        />
+        <div className="flex items-center justify-end gap-4">
+          {/* TODO: connect backend: "Login with OTP instead" link is hidden until OTP sign-in exists. */}
+          <Link href="/customer/forgot-password" className="inline-flex min-h-11 items-center text-[15px] font-bold text-fg hover:text-lime">
+            Forgot password?
+          </Link>
         </div>
-        <div className="space-y-1">
-          <label htmlFor="password" className="text-label-sm text-on-surface-variant">
-            Password
-          </label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            className={AUTH_INPUT_CLASSNAME}
-          />
-        </div>
-        <SubmitButton className="w-full rounded-lg bg-primary text-on-primary py-2 font-semibold disabled:opacity-60">
-          Log in
-        </SubmitButton>
+        <SubmitButton className={AUTH_SUBMIT_CLASSNAME}><ArrowLabel>Login</ArrowLabel></SubmitButton>
       </form>
     </AuthCard>
   );
