@@ -26,7 +26,7 @@ export function SiteNavbar() {
   }, [pathname]);
 
   return (
-    <header className="dark-chrome font-body sticky top-3 md:top-[26px] z-50 mx-5 md:mx-10 xl:mx-20 mt-3 md:mt-[26px]">
+    <header className="dark-chrome font-body sticky top-3 md:top-[26px] z-50 mx-5 md:mx-10 xl:mx-auto xl:w-[min(1280px,calc(100%-160px))] mt-3 md:mt-[26px]">
       <div className="flex h-14 md:h-[65px] items-center justify-between rounded-[40px] border border-line bg-panel/85 pl-3 pr-2 md:pl-3 md:pr-3 backdrop-blur-[10px]">
         <BrandMark />
 

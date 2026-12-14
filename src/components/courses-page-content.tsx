@@ -18,19 +18,19 @@ export function CoursesPageContent() {
 
   return (
     <>
-      <Reveal stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
+      <Reveal stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-12 md:mb-16">
         {COURSES.map((course) => (
           <TiltCard key={course.id} maxTilt={6}>
             <button
               onClick={() => chooseCourse(course.name)}
-              className="w-full h-full text-left bg-white rounded-xl border border-outline-variant/60 p-6 flex flex-col gap-3 shadow-sm hover:border-primary hover:shadow-lg transition-shadow"
+              className="w-full h-full text-left bg-panel rounded-[20px] border border-line p-5 md:p-6 flex flex-col gap-2 hover:border-lime/60 hover:shadow-[0_0_40px_-12px_rgba(198,255,61,0.45)] transition-[border-color,box-shadow]"
             >
-              <span className="material-symbols-outlined text-primary-container text-3xl">
+              <span className="material-symbols-outlined text-lime text-[28px] mb-2">
                 {course.icon}
               </span>
-              <h3 className="font-bold text-primary">{course.name}</h3>
-              <p className="text-on-surface-variant text-sm">{course.duration}</p>
-              <p className="text-secondary font-bold">₹{course.fee.toLocaleString("en-IN")}</p>
+              <h3 className="font-display text-xl font-bold tracking-[-0.04em] text-fg">{course.name}</h3>
+              <p className="font-mono text-xs uppercase text-fg-2">{course.duration}</p>
+              <p className="mt-auto pt-3 font-mono text-2xl text-fg">₹{course.fee.toLocaleString("en-IN")}</p>
             </button>
           </TiltCard>
         ))}

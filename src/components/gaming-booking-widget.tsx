@@ -114,7 +114,7 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-8">
       {/* Station picker */}
       <div className="space-y-4">
-        <h3 className="text-headline-md text-white">1. Choose a Station</h3>
+        <h3 className="font-display text-2xl font-bold tracking-[-0.04em] text-fg">1. Choose a Station</h3>
         <Reveal stagger className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {stations.map((station) => {
             const active = selectedStationId === station.id;
@@ -123,20 +123,20 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
                 <button
                   type="button"
                   onClick={() => setSelectedStationId(station.id)}
-                  className={`w-full text-left p-4 rounded-xl border transition-all backdrop-blur-sm ${
+                  className={`w-full text-left p-4 rounded-[14px] border transition-all ${
                     active
-                      ? "border-cyan-400/70 bg-cyan-400/10 shadow-[0_0_24px_rgba(34,211,238,0.35)]"
-                      : "border-white/10 bg-white/3 hover:border-secondary-container/60"
+                      ? "border-lime bg-lime-tint shadow-[0_0_28px_-8px_rgba(198,255,61,0.55)]"
+                      : "border-line bg-panel hover:border-line-strong"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-white">{station.name}</span>
-                    <span className={`material-symbols-outlined ${active ? "text-cyan-300" : "text-secondary-container"}`}>
+                    <span className="font-bold text-fg">{station.name}</span>
+                    <span className={`material-symbols-outlined ${active ? "text-lime" : "text-cyan"}`}>
                       {station.type === "PC" ? "desktop_windows" : "sports_esports"}
                     </span>
                   </div>
-                  <p className="text-xs text-white/50 mb-2">{station.specs}</p>
-                  <p className="text-sm font-bold text-secondary-container">₹{station.hourlyRate}/hr</p>
+                  <p className="text-sm text-muted mb-2">{station.specs}</p>
+                  <p className="font-mono text-sm text-lime">₹{station.hourlyRate}/hr</p>
                 </button>
               </TiltCard>
             );
@@ -145,29 +145,29 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
       </div>
 
       {/* Booking form */}
-      <div className="bg-white/4 backdrop-blur-md rounded-xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.4)] p-6 space-y-6">
+      <div className="bg-panel rounded-[20px] border border-line p-5 md:p-7 space-y-6">
         <div>
-          <h3 className="text-headline-md text-white mb-4">2. Pick Date &amp; Time</h3>
-          <label className="block text-sm font-bold text-white/80 mb-2">Date</label>
+          <h3 className="font-display text-2xl font-bold tracking-[-0.04em] text-fg mb-5">2. Pick Date &amp; Time</h3>
+          <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Date</label>
           <input
             type="date"
             min={todayISO()}
             value={date}
             onChange={(e) => setDate(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-lg border border-white/15 bg-white/5 text-white scheme-dark focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 outline-none mb-4"
+            className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime mb-5"
           />
 
-          <label className="block text-sm font-bold text-white/80 mb-2">Duration</label>
-          <div className="flex gap-2 mb-4">
+          <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Duration</label>
+          <div className="flex gap-2 mb-5">
             {[1, 2, 3, 4].map((d) => (
               <button
                 key={d}
                 type="button"
                 onClick={() => setDurationHours(d)}
-                className={`flex-1 py-2 rounded-lg text-sm font-bold border transition-all ${
+                className={`flex-1 h-11 rounded-lg font-mono text-sm border transition-colors ${
                   durationHours === d
-                    ? "bg-secondary-container text-white border-secondary-container shadow-[0_0_16px_rgba(253,118,26,0.5)]"
-                    : "border-white/15 text-white/70 hover:border-secondary-container/60"
+                    ? "bg-lime text-ink border-lime"
+                    : "border-line bg-panel-2 text-fg hover:border-line-strong"
                 }`}
               >
                 {d}h
@@ -175,11 +175,11 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
             ))}
           </div>
 
-          <label className="block text-sm font-bold text-white/80 mb-2">Start Time</label>
+          <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Start Time</label>
           {loadingSlots ? (
-            <p className="text-sm text-white/50">Checking availability…</p>
+            <p className="text-sm text-muted">Checking availability…</p>
           ) : (
-            <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {hours.map((h) => {
                 const disabled = !consecutiveFree(h, durationHours);
                 return (
@@ -188,12 +188,12 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
                     type="button"
                     disabled={disabled}
                     onClick={() => setStartHour(h)}
-                    className={`px-2 py-2 rounded-lg text-xs font-semibold border transition-all ${
+                    className={`h-11 px-2 whitespace-nowrap rounded-lg font-mono text-xs border transition-colors ${
                       disabled
-                        ? "border-white/5 text-white/25 bg-white/2 cursor-not-allowed line-through"
+                        ? "border-line/50 text-muted/50 bg-transparent cursor-not-allowed line-through"
                         : startHour === h
-                          ? "bg-cyan-400 text-slate-900 border-cyan-400 shadow-[0_0_16px_rgba(34,211,238,0.6)]"
-                          : "border-white/15 text-white/80 hover:border-cyan-400/60"
+                          ? "bg-lime-chip text-lime border-lime"
+                          : "border-line bg-panel-2 text-fg hover:border-line-strong"
                     }`}
                   >
                     {formatHour(h)}
@@ -204,40 +204,40 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-4 border-t border-white/10">
-          <h3 className="text-headline-md text-white">3. Your Details</h3>
+        <form onSubmit={handleSubmit} className="space-y-4 pt-6 border-t border-line">
+          <h3 className="font-display text-2xl font-bold tracking-[-0.04em] text-fg">3. Your Details</h3>
           <div>
-            <label className="block text-sm font-bold text-white/80 mb-2">Full Name</label>
+            <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Full Name</label>
             <input
               required
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="Your name"
-              className="w-full px-4 py-2.5 rounded-lg border border-white/15 bg-white/5 text-white placeholder:text-white/30 focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 outline-none"
+              className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime"
             />
           </div>
           <div>
-            <label className="block text-sm font-bold text-white/80 mb-2">Phone Number</label>
+            <label className="block font-mono text-xs uppercase text-fg-2 mb-2">Phone Number</label>
             <input
               required
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="+91 98765 43210"
-              className="w-full px-4 py-2.5 rounded-lg border border-white/15 bg-white/5 text-white placeholder:text-white/30 focus:ring-2 focus:ring-cyan-400 focus:border-cyan-400 outline-none"
+              className="w-full h-[52px] px-4 rounded-[11px] border border-line bg-panel-2 text-fg text-base placeholder:text-muted scheme-dark outline-none transition-[border-color,box-shadow] hover:border-line-strong focus:border-lime"
             />
           </div>
 
-          <div className="flex items-center justify-between bg-white/5 rounded-lg px-4 py-3 border border-white/10">
-            <span className="text-sm font-semibold text-white/60">Total Amount</span>
-            <span className="text-xl font-black text-secondary-container">₹{total}</span>
+          <div className="flex items-center justify-between bg-panel-2 rounded-[11px] px-4 py-3 border border-line">
+            <span className="font-mono text-xs uppercase text-fg-2">Total Amount</span>
+            <span className="font-mono text-2xl text-lime">₹{total}</span>
           </div>
 
           {result && (
             <div
-              className={`rounded-lg px-4 py-3 text-sm font-medium ${
+              className={`rounded-[11px] px-4 py-3 text-sm font-medium ${
                 result.ok
-                  ? "bg-tertiary-container/15 text-tertiary-fixed-dim"
-                  : "bg-error-container text-on-error-container"
+                  ? "border border-lime-edge bg-lime-tint text-lime"
+                  : "border border-danger/60 bg-danger/10 text-danger-text"
               }`}
             >
               {result.message}
@@ -247,7 +247,7 @@ export function GamingBookingWidget({ stations }: { stations: Station[] }) {
           <button
             type="submit"
             disabled={!selectedStation || startHour === null || submitting}
-            className="w-full py-3.5 bg-secondary-container text-white font-bold rounded-lg shadow-[0_0_24px_rgba(253,118,26,0.4)] hover:brightness-110 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
+            className="w-full h-[52px] inline-flex items-center justify-center rounded-full bg-lime text-ink font-bold text-base hover:shadow-[0_0_28px_-4px_rgba(198,255,61,0.65)] active:scale-[0.98] transition-[box-shadow,transform] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
           >
             {submitting ? "Booking…" : "Confirm Booking"}
           </button>
